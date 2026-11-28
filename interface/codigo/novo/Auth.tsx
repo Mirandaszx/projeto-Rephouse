@@ -230,12 +230,9 @@ export default function Auth({ register, confirm = false }: { register: boolean;
           <GoogleAccess clientId={googleClientId} register={register} disabled={busy}
             onSession={session => enter(register ? { ...session, acaoRepublica: houseAction } : session)} onFailure={showFailure} />
         </>}
-        {pending ? <div className="auth-code-actions">
-          <button type="button" className="auth-email-back" disabled={busy || cooldown > 0} onClick={() => void resend()}>
-            {resending ? 'Enviando…' : cooldown > 0 ? `Reenviar em ${cooldown}s` : 'Reenviar código'}
-          </button>
-          <a className="auth-email-back" href={pending.finalidade === 'cadastro' ? '/cadastro' : '/login'}>Usar outro e-mail</a>
-        </div> : confirm || newAccount ? <a className="auth-email-back" href="/login">Voltar ao login</a>
+        {pending ? <button type="button" className="auth-email-back" disabled={busy || cooldown > 0} onClick={() => void resend()}>
+          {resending ? 'Enviando…' : cooldown > 0 ? `Reenviar em ${cooldown}s` : 'Reenviar código'}
+        </button> : confirm || newAccount ? <a className="auth-email-back" href="/login">Voltar ao login</a>
           : !register && emailEnabled && <button type="button" className="auth-email-back" disabled={busy} onClick={() => { setMagic(value => !value); setError(null) }}>{magic ? 'Usar minha senha' : 'Entrar com código por e-mail'}</button>}
         </>}
         {/* No cadastro, o aviso dos termos ocupa o lugar da frase decorativa, sem aumentar a tela (LGPD, 26/11/2026). */}
