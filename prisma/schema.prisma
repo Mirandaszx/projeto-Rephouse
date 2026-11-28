@@ -138,6 +138,7 @@ model Republica {
   adminId       String   @map("admin_id") @db.Uuid
   ativa         Boolean  @default(true)
   criadaEm      DateTime @default(now()) @map("criada_em") @db.Timestamptz(3)
+  encerradaEm   DateTime? @map("encerrada_em") @db.Timestamptz(3)
 
   administrador Usuario           @relation("Administrador", fields: [adminId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   membros       MembroRepublica[]

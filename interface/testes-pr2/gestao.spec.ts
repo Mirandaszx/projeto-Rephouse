@@ -3,6 +3,7 @@ import { readFile, mkdir } from 'node:fs/promises'
 import { createHash, randomUUID } from 'node:crypto'
 import pg from 'pg'
 import type { components } from '../../integracao/api'
+import { registerByApi } from './auxiliares/email-harness'
 
 type Schemas = components['schemas']
 type Session = { token: string; id: string; email: string }
@@ -229,6 +230,36 @@ test('saída encerra somente vínculo e mantém acesso ao perfil e histórico se
   await page.getByRole('link', { name: 'Meu financeiro', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Despesa com histórico', exact: true })).toBeVisible()
   expect((await persisted('SELECT count(*)::int AS total FROM membros_republica WHERE usuario_id=$1 AND ativo', [accounts.admin.id]))[0].total).toBe(0)
+})
+
+test('último administrador confirma o encerramento e volta para a tela sem república', async ({ page, request }, testInfo) => {
+  const email = `encerrar-${randomUUID()}@integracao.rephouse.test`
+  const { token, usuario } = await registerByApi(request, { nome: 'Administrador sozinho', email, senha: password })
+  accounts.encerramento = { token, id: usuario.id, email }
+  const ownHouse = await send<Schemas['Republica']>(request, 'POST', '/republicas', 'encerramento', { nome: 'Casa sem pendências' })
+  await page.setViewportSize({ width: 390, height: 900 })
+  await enter(page, 'encerramento', '/republica/configuracoes')
+  await expect(page.getByRole('button', { name: 'Transferir administração', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Sair da república', exact: true }).click()
+  const dialog = page.getByRole('alertdialog', { name: 'Confirmar encerramento da república' })
+  await expect(dialog).toContainText('será removida do RepHouse')
+  await expect(dialog).toContainText('Você perderá o acesso às contas e tarefas da república.')
+  await expect(dialog).toContainText('O código de convite deixará de funcionar.')
+  const confirm = dialog.getByRole('button', { name: 'Encerrar república e sair', exact: true })
+  const acknowledgement = dialog.getByRole('checkbox', { name: 'Entendo que a república será removida definitivamente.' })
+  await expect(acknowledgement).not.toBeChecked()
+  await expect(confirm).toBeDisabled()
+  await page.screenshot({ path: testInfo.outputPath('encerrar-republica.png') })
+  await acknowledgement.check()
+  await expect(confirm).toBeEnabled()
+  await confirm.click()
+  await expect(page).toHaveURL(/\/republica$/)
+  await expect(page.getByRole('radio', { name: 'Criar república', exact: true })).toBeVisible()
+  const current = await send<Schemas['MinhaConta']>(request, 'GET', '/me', 'encerramento')
+  expect(current.membro).toBeNull()
+  expect(current.tipoUsuario).toBe('USUARIO_NORMAL')
+  const invite = await request.post(api + '/republicas/entrar', { headers: headers('encerramento'), data: { codigoEntrada: ownHouse.codigoEntrada } })
+  expect(invite.status()).toBe(404)
 })
 
 test('MASTER bloqueia e desbloqueia contas e repúblicas com confirmação; outros perfis recebem 403', async ({ page, request }) => {

@@ -11,6 +11,7 @@ export function createDatabase(connectionString = process.env.DATABASE_URL): Pri
     options: `-c search_path=${schema}` }, { schema })
   return new PrismaClient({
     adapter,
+    omit: { republica: { encerradaEm: true } },
     transactionOptions: {
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
       maxWait: 5000,

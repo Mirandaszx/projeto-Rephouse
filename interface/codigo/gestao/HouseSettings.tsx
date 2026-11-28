@@ -17,6 +17,7 @@ export default function HouseSettings({ house, members, token, canManage, onChan
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
   const candidates = members.filter(member => member.ativo && member.usuario.id !== house.adminId)
+  const ultimoAdministrador = canManage && candidates.length === 0
   return <div className="rep-management">
     <section className="rep-management-card workspace-settings-data"><SectionHeading title="Dados da república" description="As informações que identificam a sua casa." />
       {canManage ? <form className="rep-management-form" aria-busy={busy} onSubmit={event => {
@@ -32,17 +33,27 @@ export default function HouseSettings({ house, members, token, canManage, onChan
       </form> : <><p>{house.nome}</p><p>{house.endereco || 'Endereço não informado.'}</p><p className="rep-management-note">Somente a administração pode editar os dados.</p></>}
       {notice && <p role="status">{notice}</p>}{error && <ErrorNotice error={error} />}
     </section>
-    {canManage && <section className="rep-management-card workspace-settings-action"><SectionHeading title="Transferir administração" /><p>O novo administrador assume a gestão. Sua conta passa a ser morador e seu histórico permanece na casa.</p>
-      <GlisseButton variant="secondary" disabled={busy || !candidates.length} onClick={() => setAction('transfer')}>Transferir administração</GlisseButton>
-      {!candidates.length && <p className="rep-management-note">Convide outro morador ativo para receber a administração.</p>}
+    {canManage && !ultimoAdministrador && <section className="rep-management-card workspace-settings-action"><SectionHeading title="Transferir administração" /><p>O novo administrador assume a gestão. Sua conta passa a ser morador e seu histórico permanece na casa.</p>
+      <GlisseButton variant="secondary" disabled={busy} onClick={() => setAction('transfer')}>Transferir administração</GlisseButton>
     </section>}
-    <section className="rep-management-card workspace-settings-action"><SectionHeading title="Mudar de casa" /><p>Ao sair ou trocar, seu histórico e suas dívidas continuam disponíveis em Meu financeiro. {canManage && 'Transfira a administração antes de sair.'}</p>
+    <section className="rep-management-card workspace-settings-action"><SectionHeading title="Mudar de casa" />
+      <p>{ultimoAdministrador ? 'Como único morador, você pode sair e encerrar a república depois de resolver as pendências.' : 'Ao sair ou trocar, seu histórico e suas dívidas continuam disponíveis em Meu financeiro.'} {canManage && !ultimoAdministrador && 'Transfira a administração antes de sair.'}</p>
       <div className="rep-management-actions"><GlisseButton variant="secondary" disabled={busy} onClick={() => setAction('swap')}>Trocar de república</GlisseButton><GlisseButton variant="secondary" disabled={busy} onClick={() => setAction('leave')}>Sair da república</GlisseButton></div>
     </section>
-    {action === 'leave' && <ConfirmDialog title="Confirmar saída da república" confirm="Confirmar saída" onClose={() => setAction(null)} onConfirm={async () => {
-      await apiRequest('POST', '/republicas/sair', token, {})
+    {action === 'leave' && <ConfirmDialog title={ultimoAdministrador ? 'Confirmar encerramento da república' : 'Confirmar saída da república'} confirm={ultimoAdministrador ? 'Encerrar república e sair' : 'Confirmar saída'}
+      acknowledgement={ultimoAdministrador ? 'Entendo que a república será removida definitivamente.' : undefined} onClose={() => setAction(null)} onConfirm={async () => {
+      await apiRequest('POST', '/republicas/sair', token, ultimoAdministrador ? { confirmarEncerramento: true } : {})
       window.location.assign('/republica')
-    }}><p>Você deixará {house.nome}. Seu acesso à conta continua disponível.</p></ConfirmDialog>}
+    }}>
+      {ultimoAdministrador ? <>
+        <p><strong>{house.nome}</strong> será removida do RepHouse. Esta ação é definitiva.</p>
+        <ul>
+          <li>Você perderá o acesso às contas e tarefas da república.</li>
+          <li>O código de convite deixará de funcionar.</li>
+        </ul>
+        <p>Seus pagamentos registrados continuam em <strong>Meu financeiro</strong>.</p>
+      </> : <p>Você deixará {house.nome}. Seu acesso à conta continua disponível.</p>}
+    </ConfirmDialog>}
     {action && action !== 'leave' && <ActionDialog title={action === 'transfer' ? 'Confirmar transferência de administração' : action === 'swap' ? 'Confirmar troca de república' : 'Confirmar saída da república'} confirm={action === 'transfer' ? 'Confirmar transferência' : action === 'swap' ? 'Confirmar troca' : 'Confirmar saída'} onClose={() => setAction(null)} onSubmit={async data => {
       if (action === 'transfer') {
         await apiRequest('POST', '/republicas/transferir-admin', token, { membroId: String(data.get('membroId')) })

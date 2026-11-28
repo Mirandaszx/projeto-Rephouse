@@ -14,7 +14,7 @@ export class AuthRepository {
   invalidarTokens(tx: Prisma.TransactionClient, id: string) {
     return tx.usuario.update({ where: { id }, data: { versaoToken: { increment: 1 } } })
   }
-  administra(tx: Prisma.TransactionClient, usuarioId: string) { return tx.republica.count({ where: { adminId: usuarioId } }) }
+  administra(tx: Prisma.TransactionClient, usuarioId: string) { return tx.republica.count({ where: { adminId: usuarioId, encerradaEm: null } }) }
   dividas(tx: Prisma.TransactionClient, usuarioId: string) {
     return tx.rateioDespesa.count({ where: { membro: { usuarioId }, status: { not: 'PAGO' } } })
   }

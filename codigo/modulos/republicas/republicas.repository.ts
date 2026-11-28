@@ -19,6 +19,18 @@ export class RepublicasRepository {
   desativar(tx: Prisma.TransactionClient, id: string) {
     return tx.membroRepublica.update({ where: { id }, data: { ativo: false } })
   }
+  async pendenciasEncerramento(tx: Prisma.TransactionClient, id: string) {
+    const { _count } = await tx.republica.findUniqueOrThrow({ where: { id }, select: { _count: { select: {
+      membros: { where: { ativo: true } },
+      despesas: { where: { status: 'PENDENTE' } },
+      tarefas: { where: { status: 'ABERTA' } },
+      recorrencias: { where: { OR: [
+        { ativa: true },
+        { competencias: { some: { estado: { in: ['PENDENTE_REVISAO', 'BLOQUEADA'] } } } },
+      ] } },
+    } } } })
+    return _count
+  }
   ativo(tx: Prisma.TransactionClient, usuarioId: string) {
     return tx.membroRepublica.findFirst({ where: { usuarioId, ativo: true }, include: { republica: true } })
   }

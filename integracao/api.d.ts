@@ -524,7 +524,7 @@ export type paths = {
         };
         /**
          * Listar repúblicas globalmente
-         * @description Perfis: USUARIO_MASTER. Conta ativa e token vigente obrigatórios.  Adaptador do frontend PR #2. Mesmas permissões e transações da API principal. Array completo, até 1.000 registros. Acima disso retorna 409 FRONT_COLLECTION_LIMIT, sem truncamento. Não aceita pagina ou limite; use a API principal para paginação.
+         * @description Perfis: USUARIO_MASTER. Conta ativa e token vigente obrigatórios. Inclui as repúblicas disponíveis e as bloqueadas, exceto as encerradas.  Adaptador do frontend PR #2. Mesmas permissões e transações da API principal. Array completo, até 1.000 registros. Acima disso retorna 409 FRONT_COLLECTION_LIMIT, sem truncamento. Não aceita pagina ou limite; use a API principal para paginação.
          */
         get: operations["frontV1_get__api_master_republicas"];
         put?: never;
@@ -1417,8 +1417,8 @@ export type paths = {
         get?: never;
         put?: never;
         /**
-         * Sair preservando dívidas e histórico
-         * @description Perfis: USUARIO_NORMAL, USUARIO_ADMIN, USUARIO_MASTER. Conta ativa e token vigente obrigatórios. Administrador deve transferir a responsabilidade antes. Dívidas não impedem a saída. Adaptador do frontend PR #2. Mesmas permissões e transações da API principal.
+         * Sair da república
+         * @description Perfis: USUARIO_NORMAL, USUARIO_ADMIN, USUARIO_MASTER. Conta ativa e token vigente obrigatórios. Moradores mantêm acesso às suas dívidas e ao histórico pessoal. O administrador precisa transferir o cargo se houver outro vínculo ativo. Se estiver sozinho, precisa confirmar o encerramento com confirmarEncerramento: true. O encerramento invalida o convite e exige despesas quitadas, tarefas concluídas e nenhuma recorrência ativa ou pendente de revisão. Adaptador do frontend PR #2. Mesmas permissões e transações da API principal.
          */
         post: operations["frontV1_post__api_republicas_sair"];
         delete?: never;
@@ -1624,7 +1624,7 @@ export type paths = {
         };
         /**
          * Listar repúblicas globalmente
-         * @description Perfis: USUARIO_MASTER. Conta ativa e token vigente obrigatórios. Resposta paginada: dados e paginacao. Página além do resultado retorna dados vazio. Parâmetros inválidos ou desconhecidos retornam 400.
+         * @description Perfis: USUARIO_MASTER. Conta ativa e token vigente obrigatórios. Inclui as repúblicas disponíveis e as bloqueadas, exceto as encerradas. Resposta paginada: dados e paginacao. Página além do resultado retorna dados vazio. Parâmetros inválidos ou desconhecidos retornam 400.
          */
         get: operations["get__api_master_republicas"];
         put?: never;
@@ -2557,8 +2557,8 @@ export type paths = {
         get?: never;
         put?: never;
         /**
-         * Sair preservando dívidas e histórico
-         * @description Perfis: USUARIO_NORMAL, USUARIO_ADMIN, USUARIO_MASTER. Conta ativa e token vigente obrigatórios. Administrador deve transferir a responsabilidade antes. Dívidas não impedem a saída.
+         * Sair da república
+         * @description Perfis: USUARIO_NORMAL, USUARIO_ADMIN, USUARIO_MASTER. Conta ativa e token vigente obrigatórios. Moradores mantêm acesso às suas dívidas e ao histórico pessoal. O administrador precisa transferir o cargo se houver outro vínculo ativo. Se estiver sozinho, precisa confirmar o encerramento com confirmarEncerramento: true. O encerramento invalida o convite e exige despesas quitadas, tarefas concluídas e nenhuma recorrência ativa ou pendente de revisão.
          */
         post: operations["post__api_republicas_sair"];
         delete?: never;
@@ -20162,7 +20162,18 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                /**
+                 * @example {
+                 *       "confirmarEncerramento": true
+                 *     }
+                 */
+                "application/json": {
+                    confirmarEncerramento?: boolean;
+                };
+            };
+        };
         responses: {
             /** @description Operação concluída, sem corpo de resposta. */
             204: {
@@ -33659,7 +33670,18 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                /**
+                 * @example {
+                 *       "confirmarEncerramento": true
+                 *     }
+                 */
+                "application/json": {
+                    confirmarEncerramento?: boolean;
+                };
+            };
+        };
         responses: {
             /** @description Operação concluída, sem corpo de resposta. */
             204: {

@@ -133,6 +133,95 @@ describe('Limite de autenticação atrás de proxy', () => {
 })
 
 describe('Vínculos, permissões e tarefas', () => {
+  it('encerra a república do último administrador somente depois de resolver as pendências', async () => {
+    const c = await abrirRequestSpec()
+    try {
+      const admin = await c.account('adminAurora')
+      const morador = await c.account('ana')
+      const master = await c.account('master')
+      const house = await c.house(admin)
+      const own = (await c.members(admin))[0]!
+      const member = await c.join(morador, house.codigoEntrada)
+      const leave = (confirmarEncerramento = false) => c.request<{ error: { code: string; message: string } }>(
+        'POST', '/api/republicas/sair', admin.token, { confirmarEncerramento },
+      )
+      const pending = async (message: RegExp) => {
+        const result = await leave()
+        assert.equal(result.status, 409)
+        assert.equal(result.body.error.code, 'REPUBLIC_OUTSTANDING_ITEMS')
+        assert.match(result.body.error.message, message)
+      }
+      assert.equal((await leave()).body.error.code, 'TRANSFER_ADMIN_REQUIRED')
+
+      const conta = await c.expense(admin, [member.id])
+      const task = await c.request<Schemas['Tarefa']>('POST', '/api/tarefas', admin.token, { titulo: 'Fechar a casa', responsavelId: own.id })
+      assert.equal(task.status, 201)
+      assert.equal((await c.request('POST', '/api/republicas/sair', morador.token)).status, 204)
+      await pending(/despesas em aberto.*tarefas abertas/)
+
+      const rateioId = conta.rateios[0]!.id
+      assert.equal((await c.request('POST', '/api/pagamentos', morador.token, { rateioId, valor: '60.00' }, randomUUID())).status, 201)
+      await pending(/despesas em aberto/)
+      assert.equal((await c.request('POST', '/api/pagamentos', morador.token, { rateioId, valor: '40.00' }, randomUUID())).status, 201)
+      await pending(/tarefas abertas/)
+      assert.equal((await c.request('PATCH', `/api/tarefas/${task.body.id}`, admin.token, { status: 'CONCLUIDA' })).status, 200)
+
+      const recurring = await c.request<Schemas['Recorrencia']>('POST', '/api/recorrencias', admin.token, {
+        titulo: 'Internet', categoria: 'Casa', valorTotal: '50.00', diaVencimento: 10, inicio: '2099-01', membroIds: [own.id],
+      }, randomUUID())
+      assert.equal(recurring.status, 201)
+      await pending(/recorrências ativas/)
+      assert.equal((await c.request('PATCH', `/api/recorrencias/${recurring.body.id}`, admin.token, { ativa: false })).status, 200)
+      const competencia = new Date('2099-01-01T00:00:00.000Z')
+      await c.db.competenciaRecorrencia.create({ data: {
+        recorrenciaId: recurring.body.id, competencia, estado: 'PENDENTE_REVISAO', motivo: 'PERIODO_NAO_GERADO',
+      } })
+      await pending(/pendentes de revisão/)
+      assert.equal((await c.request('POST', `/api/recorrencias/${recurring.body.id}/competencias/2099-01/revisar`, admin.token, {})).status, 204)
+
+      const missingConfirmation = await c.request<{ error: { code: string } }>('POST', '/api/republicas/sair', admin.token)
+      assert.equal(missingConfirmation.status, 409)
+      assert.equal(missingConfirmation.body.error.code, 'REPUBLIC_CLOSURE_CONFIRMATION_REQUIRED')
+      assert.equal((await c.request<Schemas['MinhaConta']>('GET', '/api/me', admin.token)).body.membro?.republicaId, house.id)
+      assert.equal((await leave(true)).status, 204)
+      const archived = await c.db.republica.findUniqueOrThrow({ where: { id: house.id }, select: { ativa: true, encerradaEm: true } })
+      assert.equal(archived.ativa, false)
+      assert.ok(archived.encerradaEm)
+      const account = (await c.request<Schemas['MinhaConta']>('GET', '/api/me', admin.token)).body
+      assert.equal(account.membro, null)
+      assert.equal(account.tipoUsuario, 'USUARIO_NORMAL')
+      assert.equal((await c.request('POST', '/api/republicas/entrar', morador.token, { codigoEntrada: house.codigoEntrada })).status, 404)
+      const houses = await c.request<{ dados: Schemas['Republica'][] }>('GET', '/api/master/republicas', master.token)
+      assert.equal(houses.status, 200)
+      assert.deepEqual(houses.body.dados, [])
+      assert.equal((await c.request('PATCH', `/api/master/republicas/${house.id}/status`, master.token, { ativa: true })).status, 404)
+
+      const finances = await c.request<{ dados: Schemas['RateioPessoal'][] }>('GET', '/api/me/financeiro', morador.token)
+      assert.equal(finances.status, 200)
+      assert.equal(finances.body.dados[0]?.valorPago, '100.00')
+      assert.equal(await c.db.tarefa.count({ where: { republicaId: house.id, status: 'CONCLUIDA' } }), 1)
+      assert.equal((await c.request('DELETE', '/api/me', admin.token, { senha: password })).status, 204)
+    } finally { await c.close() }
+  })
+  it('quando uma entrada concorre com o encerramento, conserva o vínculo ou encerra com o convite inválido', async () => {
+    const c = await abrirRequestSpec()
+    try {
+      const admin = await c.account('adminAurora'), morador = await c.account('ana'), house = await c.house(admin)
+      const [leave, join] = await Promise.all([
+        c.request('POST', '/api/republicas/sair', admin.token, { confirmarEncerramento: true }),
+        c.request('POST', '/api/republicas/entrar', morador.token, { codigoEntrada: house.codigoEntrada }),
+      ])
+      const ativos = await c.db.membroRepublica.count({ where: { republicaId: house.id, ativo: true } })
+      if (leave.status === 204) {
+        assert.equal(join.status, 404)
+        assert.equal(ativos, 0)
+      } else {
+        assert.equal(leave.status, 409)
+        assert.equal(join.status, 201)
+        assert.equal(ativos, 2)
+      }
+    } finally { await c.close() }
+  })
   it('quando o código é inválido ou a república está bloqueada, então não cria vínculo; a troca inválida preserva o anterior', async () => {
     const c = await contextoCasa()
     try {

@@ -10,11 +10,28 @@ import { fotoPublica } from '../perfil/foto.service.js'
 
 export function createRepublicasService(db: PrismaClient) {
   const repository = new RepublicasRepository()
-  async function sair(tx: Prisma.TransactionClient, user: Usuario) {
+  async function sair(tx: Prisma.TransactionClient, user: Usuario, acao: 'sair' | 'encerrar' | 'trocar') {
     const member = await repository.ativo(tx, user.id)
     if (!member) throw new AppError(409, 'NO_REPUBLIC', 'Você não possui vínculo ativo.')
     if (member.republica.adminId === user.id) {
-      throw new AppError(409, 'TRANSFER_ADMIN_REQUIRED', 'Escolha e transfira a administração antes de sair.')
+      if (acao === 'trocar') throw new AppError(409, 'TRANSFER_ADMIN_REQUIRED', 'Transfira a administração antes de trocar de república.')
+      const { membros, despesas, tarefas, recorrencias } = await repository.pendenciasEncerramento(tx, member.republicaId)
+      if (membros > 1) throw new AppError(409, 'TRANSFER_ADMIN_REQUIRED', 'Escolha e transfira a administração antes de sair.')
+      const pendencias = [
+        despesas > 0 && 'despesas em aberto',
+        tarefas > 0 && 'tarefas abertas',
+        recorrencias > 0 && 'recorrências ativas ou pendentes de revisão',
+      ].filter(Boolean)
+      if (pendencias.length) {
+        throw new AppError(409, 'REPUBLIC_OUTSTANDING_ITEMS', `Antes de encerrar a república, resolva as pendências de ${pendencias.join(', ')}.`)
+      }
+      if (acao !== 'encerrar') {
+        throw new AppError(409, 'REPUBLIC_CLOSURE_CONFIRMATION_REQUIRED', 'Você é o último morador. Atualize a página e confirme o encerramento da república.')
+      }
+      await repository.editar(tx, member.republicaId, { ativa: false, encerradaEm: new Date() })
+      await repository.desativar(tx, member.id)
+      if (user.tipoUsuario !== 'USUARIO_MASTER') await repository.perfil(tx, user.id, 'USUARIO_NORMAL')
+      return
     }
     // Não se apaga nem se desconecta usuario_id: ele autoriza o pagamento das dívidas antigas.
     await repository.desativar(tx, member.id)
@@ -43,12 +60,13 @@ export function createRepublicasService(db: PrismaClient) {
       return repository.editar(tx, republic.id, data)
     }),
     join: (actor: Actor, codigo: string) => withActor(db, actor, (tx, user) => entrar(tx, user, codigo)),
-    leave: (actor: Actor) => withActor(db, actor, (tx, user) => sair(tx, user)),
+    leave: (actor: Actor, confirmarEncerramento = false) =>
+      withActor(db, actor, (tx, user) => sair(tx, user, confirmarEncerramento ? 'encerrar' : 'sair')),
     swap: (actor: Actor, codigo: string) => withActor(db, actor, async (tx, user) => {
       const current = await repository.ativo(tx, user.id)
       if (current?.republica.codigoEntrada === codigo) throw new AppError(409, 'SAME_REPUBLIC', 'Você já pertence a essa república.')
       // Se o novo código falhar, a desativação anterior também sofre rollback.
-      await sair(tx, user)
+      await sair(tx, user, 'trocar')
       return entrar(tx, user, codigo)
     }),
     members: (actor: Actor, inativos: boolean,page:PageInput, scope?: string) => withActor(db, actor, async (tx, user) => {

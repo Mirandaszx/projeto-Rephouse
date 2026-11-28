@@ -28,7 +28,7 @@ export async function republicContext(tx: Prisma.TransactionClient, user: Usuari
   const member = explicitId ? null : await tx.membroRepublica.findFirst({ where: { usuarioId: user.id, ativo: true } })
   const id = explicitId ?? member?.republicaId
   if (!id) throw new AppError(409, 'NO_REPUBLIC', 'Entre em uma república para realizar esta operação.')
-  const republic = await tx.republica.findUnique({ where: { id } })
+  const republic = await tx.republica.findUnique({ where: { id, encerradaEm: null } })
   if (!republic) throw new AppError(404, 'NOT_FOUND', 'República não encontrada.')
   if (!republic.ativa) throw new AppError(403, 'REPUBLIC_BLOCKED', 'A república está bloqueada.')
   return republic

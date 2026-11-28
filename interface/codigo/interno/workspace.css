@@ -606,7 +606,10 @@
 .rep-internal .rep-alert-backdrop { position: fixed; inset: 0; z-index: 60; background: #102a226b; }
 .rep-internal .rep-alert-dialog { position: fixed; top: 50%; left: 50%; z-index: 61; display: grid; gap: 16px; width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 28px; translate: -50% -50%; border: 1px solid var(--app-border); border-radius: 14px; background: var(--app-surface); color: var(--app-text); box-shadow: 0 24px 64px -24px rgb(16 42 34 / .45); outline: none; }
 .rep-internal .rep-alert-dialog h2 { margin: 0; font-size: 24px; line-height: 1.3; letter-spacing: -.035em; }
-.rep-internal .rep-alert-dialog p { margin: 0; font-size: 16px; line-height: 1.6; }
+.rep-internal .rep-alert-dialog p { margin: 0; font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
+.rep-internal .rep-alert-dialog ul { margin: 8px 0 12px; padding-inline-start: 22px; line-height: 1.55; list-style: disc; }
+.rep-internal .rep-alert-acknowledgement { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding-block: 8px; font-weight: 600; line-height: 1.45; cursor: pointer; }
+.rep-internal .rep-alert-acknowledgement input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--app-accent); }
 .rep-internal .rep-alert-dialog footer { display: flex; flex-wrap: wrap; justify-content: end; gap: 12px; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--app-border); }
 @media (max-width: 719px) { .rep-internal .rep-alert-dialog { padding: 24px 16px; } .rep-internal .rep-alert-dialog footer > button { flex: 1 1 auto; } }
 @media (prefers-reduced-motion: no-preference) {

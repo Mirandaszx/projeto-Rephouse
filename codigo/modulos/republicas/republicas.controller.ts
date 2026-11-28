@@ -4,6 +4,7 @@ import { endpoint, idParam, name, uuid } from '../../compartilhado/http/validati
 import { collectionEndpoint } from '../integracao/frontend-compat.js'
 
 const codeSchema = z.object({ codigoEntrada: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6,32}$/) }).strict()
+const leaveSchema = z.object({ confirmarEncerramento: z.boolean().optional() }).strict()
 export function createRepublicasController(service: RepublicasService, master = false) {
   const scope = (req: Parameters<typeof idParam>[0]) => master ? idParam(req, 'republicaId') : undefined
   return {
@@ -11,7 +12,10 @@ export function createRepublicasController(service: RepublicasService, master = 
     current: endpoint((req, actor) => service.current(actor, scope(req))),
     edit: endpoint((req, actor) => service.edit(actor, z.object({ nome: name.optional(), endereco: z.string().trim().max(255).nullable().optional() }).strict().parse(req.body), scope(req))),
     join: endpoint((req, actor) => service.join(actor, codeSchema.parse(req.body).codigoEntrada), 201),
-    leave: endpoint((_req, actor) => service.leave(actor), 204),
+    leave: endpoint((req, actor) => {
+      const { confirmarEncerramento } = leaveSchema.parse(req.body ?? {})
+      return service.leave(actor, confirmarEncerramento)
+    }, 204),
     swap: endpoint((req, actor) => service.swap(actor, codeSchema.parse(req.body).codigoEntrada)),
     members: collectionEndpoint((req, actor, page) => service.members(actor, z.enum(['true','false']).optional().parse(req.query.inativos) === 'true', page, scope(req)), true),
     deactivate: endpoint((req, actor) => {
