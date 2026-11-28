@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFile, mkdir } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
 import type { components } from '../../integracao/api'
 import { escolherMes } from './auxiliares/mes'
 type Schemas = components['schemas']
@@ -173,4 +174,42 @@ test('falha no resumo permite nova tentativa e mudança de mês não exibe totai
   release()
   await expect(page.getByRole('region',{name:'Resumo do seu financeiro'})).toContainText('0,00')
   await expect(page.getByText('Nenhuma despesa no seu histórico.',{exact:true})).toBeVisible()
+})
+
+test('Pagar minha parte abre Despesas filtradas pelo saldo pessoal em aberto', async ({ page, request }, testInfo) => {
+  const response = await request.get(api + '/membros', { headers: headers() })
+  expect(response.status()).toBe(200)
+  const { dados: members } = await response.json() as { dados: Schemas['Membro'][] }
+  const own = members.find(member => member.usuarioId === accounts['financeiro-admin'].id)!
+  const other = members.find(member => member.usuarioId !== own.usuarioId)!
+  const addExpense = async (titulo: string, membroIds: string[]) => {
+    const result = await request.post(api + '/despesas', {
+      headers: { ...headers(), 'Idempotency-Key': randomUUID() },
+      data: { titulo, membroIds, categoria: 'Casa', valorTotal: '60.00', vencimento: '2099-01-31' },
+    })
+    expect(result.status()).toBe(201)
+    return await result.json() as Schemas['Despesa']
+  }
+  await addExpense('Despesa de outro morador', [other.id])
+  const settled = await addExpense('Despesa com minha parte quitada', [own.id, other.id])
+  const pending = await addExpense('Despesa com minha parte em aberto', [own.id])
+  for (const [bill, valor] of [[settled, '30.00'], [pending, '20.00']] as const) {
+    const rateioId = bill.rateios.find(share => share.membroId === own.id)!.id
+    const payment = await request.post(api + '/pagamentos', { headers: { ...headers(), 'Idempotency-Key': randomUUID() }, data: { rateioId, valor } })
+    expect(payment.status()).toBe(201)
+  }
+
+  await page.setViewportSize({ width: 390, height: 900 })
+  await enter(page, '/republica')
+  await page.getByRole('button', { name: 'Usar modo simples', exact: true }).click()
+  await page.getByRole('link', { name: 'Pagar minha parte', exact: true }).click()
+  await expect(page).toHaveURL(/\/republica\/despesas\?situacao=PENDENTES&escopo=PESSOAL$/)
+  await expect(page.getByRole('heading', { name: 'Minhas despesas pendentes' })).toBeVisible()
+  const row = page.locator('#despesas li').filter({ hasText: 'Despesa com minha parte em aberto' })
+  await expect(row.getByRole('button', { name: 'Registrar pagamento', exact: true })).toBeEnabled()
+  await expect(row).toContainText('40,00')
+  await expect(page.getByRole('button', { name: /Detalhes de (Despesa de outro morador|Despesa com minha parte quitada)/ })).toHaveCount(0)
+  await page.reload()
+  await expect(row).toBeVisible()
+  await page.screenshot({ path: testInfo.outputPath('minhas-despesas-pendentes.png') })
 })

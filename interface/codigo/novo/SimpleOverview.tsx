@@ -24,7 +24,7 @@ export default function SimpleOverview({ memberId, expenses, owed, disabled, onP
       {owed > 0 ? <strong>{money.format(owed / 100)}</strong> : <strong className="simple-settled"><CheckCheck size={32} aria-hidden="true" />Você está em dia</strong>}
     </section>
     <nav className="simple-actions" aria-label="O que você quer fazer">
-      <a href="#simple-to-pay"><Wallet size={26} aria-hidden="true" />Pagar minha parte</a>
+      <a href="/republica/despesas?situacao=PENDENTES&escopo=PESSOAL"><Wallet size={26} aria-hidden="true" />Pagar minha parte</a>
       {onCreateExpense && <button type="button" disabled={disabled} onClick={onCreateExpense}><Plus size={26} aria-hidden="true" />Registrar uma conta</button>}
       <a href="/republica/tarefas"><ClipboardCheck size={26} aria-hidden="true" />Minhas tarefas</a>
     </nav>

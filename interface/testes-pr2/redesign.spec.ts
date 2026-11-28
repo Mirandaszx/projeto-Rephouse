@@ -22,11 +22,20 @@ test('no celular, um único avatar abre o menu da conta, que fecha com Esc e dev
   await expect(trigger).toBeFocused()
 })
 
-test('filtro de mês e ano começa em "Todos os meses", escolhe um mês de outro ano e volta ao início', async ({ page }) => {
+test('filtro de mês e ano começa em "Todos os meses", escolhe um mês de outro ano e volta ao início', async ({ page }, testInfo) => {
   await prepare(page)
+  await page.setViewportSize({ width: 768, height: 900 })
   await page.goto('/republica/despesas')
   const filtro = filtroDeMes(page)
   await expect(filtro).toHaveAccessibleName('Mês do vencimento Todos os meses')
+  const controls = page.locator('.rep-expense-controls')
+  const fieldSizes = () => controls.locator('.choice-select-trigger').evaluateAll(fields => fields.map(field => {
+    const { x, y, width, height } = field.getBoundingClientRect()
+    return { x, y, width, height }
+  }))
+  const initial = await fieldSizes()
+  expect(initial[1]).toMatchObject({ y: initial[0].y, width: initial[0].width, height: initial[0].height })
+  expect(initial[1].x).toBeGreaterThan(initial[0].x + initial[0].width)
   // Nada para digitar: mês e ano são escolhidos com o toque, em qualquer navegador.
   await expect(page.locator('.month-filter input')).toHaveCount(0)
   const pedido = page.waitForRequest(request => request.url().includes('competencia=2025-03'))
@@ -34,6 +43,8 @@ test('filtro de mês e ano começa em "Todos os meses", escolhe um mês de outro
   await pedido
   await expect(filtro).toHaveAccessibleName('Mês do vencimento Março de 2025')
   await expect(filtro).toBeFocused()
+  expect(await fieldSizes()).toEqual(initial)
+  await controls.screenshot({ path: testInfo.outputPath('filtros-despesas-alinhados.png') })
   // Ao reabrir, o seletor mostra o ano e o mês escolhidos.
   await filtro.click()
   await expect(page.getByRole('button', { name: 'Março de 2025', exact: true })).toHaveAttribute('aria-pressed', 'true')

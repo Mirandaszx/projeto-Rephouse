@@ -54,7 +54,8 @@ const remaining = (share: Share) => Math.max(0, Math.round(Number(share.valorDev
 
 export default function Republica() {
   const [token] = useState(() => sessionStorage.getItem('rephouse-token') || '')
-  const [filter, setFilter] = useState<ExpenseFilter>('Todas')
+  const [filter, setFilter] = useState<ExpenseFilter>(() =>
+    new URLSearchParams(window.location.search).get('situacao') === 'PENDENTES' ? 'Pendentes' : 'Todas')
   const [competence, setCompetence] = useState('')
   const { modo, change: setModo } = useModo()
   // A troca de modo feita aqui anima só o bloco novo e leva o foco até ele; trocas vindas de outra aba não.
@@ -62,7 +63,8 @@ export default function Republica() {
   const modeView = useRef<HTMLDivElement>(null)
   const changeModo = useCallback((value: 'simples' | 'completo') => { setModeEntering(true); setModo(value) }, [setModo])
   useEffect(() => { if (modeEntering) modeView.current?.focus({ preventScroll: true }) }, [modo, modeEntering])
-  const [financialScope, setFinancialScope] = useState('CASA')
+  const [financialScope, setFinancialScope] = useState(() =>
+    new URLSearchParams(window.location.search).get('escopo') === 'PESSOAL' ? 'PESSOAL' : 'CASA')
   const [newExpenseDue, setNewExpenseDue] = useState('')
   const [newExpenseTotal, setNewExpenseTotal] = useState('')
   const results = useWorkspaceTransition(filter)
@@ -246,6 +248,9 @@ export default function Republica() {
   // Qualquer morador ativo cadastra contas (decisão de 24/11/2026); administrar a casa continua com o admin.
   const canAddExpense = Boolean(user.membro)
   const financialPending = currentPath === '/republica/despesas' && home.queryKey !== financialKey
+  const personalPending = filter === 'Pendentes' && financialScope === 'PESSOAL'
+  const emptyExpenseTitle = personalPending && !competence ? 'Nenhuma despesa sua em aberto.'
+    : filter !== 'Todas' || competence || financialScope !== 'CASA' ? 'Nenhuma despesa neste filtro.' : 'Nenhuma despesa cadastrada na casa.'
   // Papéis em linguagem neutra (vale para qualquer pessoa).
   const role = house.adminId === user.id ? 'Administra a casa' : 'Mora na casa'
   const visible = expenses
@@ -269,10 +274,14 @@ export default function Republica() {
       {accountRoute ? (profile ? <Profile account={user} token={token} onChanged={refresh} /> : <PersonalFinance token={token} currentHouseId={user.membro?.republicaId} />) : settings ? <HouseSettings token={token} house={house} members={members} canManage={canCreate} onChanged={refresh} /> : overview ? dashboard && <div key={modo} ref={modeView} className="mode-view" tabIndex={-1} aria-label={modo === 'simples' ? 'Modo simples' : 'Modo completo'} data-entering={modeEntering ? '' : undefined} onTransitionEnd={event => { if (event.target === event.currentTarget) setModeEntering(false) }}>{modo === 'simples'
         ? <SimpleOverview memberId={user.membro?.id} expenses={expenses} owed={Math.round(Number(dashboard.financeiroIndividualGeral?.saldoPendente ?? '0') * 100)} disabled={busy || loading || Boolean(error)} onPay={open} onCreateExpense={canAddExpense ? () => open(null) : undefined} onFullMode={() => changeModo('completo')} />
         : <><button type="button" className="mode-switch-link" onClick={() => changeModo('simples')}>Usar modo simples</button><Overview token={token} revision={revision} memberId={user.membro?.id} members={members} expenses={expenses} dashboard={dashboard} disabled={busy || loading || Boolean(error)} onPay={open} onCreateExpense={canAddExpense ? () => open(null) : undefined} onExpired={expired} /></>}</div> : tasks ? <Tasks token={token} members={members} memberId={user.membro?.id} userId={user.id} sharedEnabled={notifications.enabled} canManage={canCreate} onExpired={expired} /> : people ? <><Residents token={token} members={members} adminId={house.adminId} canManage={canCreate} onChanged={refresh} />{house.codigoEntrada && <section className="rep-invite" aria-labelledby="invite-title"><div><h2 id="invite-title"><UserRoundPlus size={19} aria-hidden="true" />Convide um morador</h2><p>Compartilhe o código com quem vai morar com você.</p></div><CopyInvite code={house.codigoEntrada} /></section>}</> : <section className="rep-expenses" id="despesas">
-        <SectionHeading title="Todas as despesas" description={`${visible.length} ${visible.length === 1 ? 'registro' : 'registros'} neste filtro`}><ExpenseFilters value={filter} onChange={setFilter} /></SectionHeading>
+        <SectionHeading title={personalPending ? 'Minhas despesas pendentes' : 'Todas as despesas'} description={`${visible.length} ${visible.length === 1 ? 'registro' : 'registros'} neste filtro`}><ExpenseFilters value={filter} onChange={setFilter} /></SectionHeading>
         <MobileExpenseFilters filter={filter} onFilter={setFilter} month={competence} onMonth={setCompetence} scope={financialScope} onScope={setFinancialScope} />
-        <div className="finance-controls rep-expense-controls"><MonthFilter label="Mês do vencimento" value={competence} onChange={setCompetence} />{competence && <GlisseButton variant="secondary" onClick={() => setCompetence('')}>Todos os meses</GlisseButton>}<ChoiceSelect label="Valores e filtros" value={financialScope} onChange={setFinancialScope} items={[{ value: 'CASA', label: 'Contas da casa' }, { value: 'PESSOAL', label: 'Minha parte' }]} /></div>
-        <div ref={results} className="workspace-results">{financialPending ? <ListSkeleton label="Carregando despesas deste filtro…" /> : visible.length === 0 ? <EmptyState title={filter !== 'Todas' || competence || financialScope !== 'CASA' ? 'Nenhuma despesa neste filtro.' : 'Nenhuma despesa cadastrada na casa.'} /> : <><div className="workspace-expense-columns" aria-hidden="true"><span>Despesa</span><span>Vencimento</span><span>Valor</span><span>Sua parte</span></div><ul>{visible.map(expense => {
+        <div className="finance-controls rep-expense-controls">
+          <MonthFilter label="Mês do vencimento" value={competence} onChange={setCompetence} />
+          <ChoiceSelect label="Valores e filtros" value={financialScope} onChange={setFinancialScope} items={[{ value: 'CASA', label: 'Contas da casa' }, { value: 'PESSOAL', label: 'Minha parte' }]} />
+          {competence && <GlisseButton variant="secondary" onClick={() => setCompetence('')}>Todos os meses</GlisseButton>}
+        </div>
+        <div ref={results} className="workspace-results">{financialPending ? <ListSkeleton label="Carregando despesas deste filtro…" /> : visible.length === 0 ? <EmptyState title={emptyExpenseTitle} /> : <><div className="workspace-expense-columns" aria-hidden="true"><span>Despesa</span><span>Vencimento</span><span>Valor</span><span>Sua parte</span></div><ul>{visible.map(expense => {
           const share = expense.rateios.find(item => item.membroId === user.membro?.id)
           const state = financialState(expense.vencimento, expense.rateios.reduce((total, item) => total + remaining(item), 0), expense.rateios.reduce((total, item) => total + Number(item.valorPago), 0), expense.dataReferencia, expense.situacaoVencimento)
           return <li className="rh-row-enter" key={expense.id}>
