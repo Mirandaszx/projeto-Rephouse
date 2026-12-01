@@ -116,6 +116,8 @@ input:-webkit-autofill { -webkit-text-fill-color: var(--app-text); caret-color: 
 :root[data-theme='dark'] .auth-house-options input { accent-color: var(--app-accent); }
 :root[data-theme='dark'] .auth-page .auth-submit[data-variant='filled'] { color: #193732; background: #d2ec9c; }
 :root[data-theme='dark'] .auth-error { color: #ffd4c3; background: #452a25; border-color: #b8735d; }
+:root[data-theme='dark'] .auth-page { --auth-danger: #ff9f86; --auth-warning: #f2c66d; }
+:root[data-theme='dark'] .auth-field-message[data-tone='done'] { color: var(--app-accent); }
 :root[data-theme='dark'] .rh-admin { --admin-ink: var(--app-text); --admin-muted: var(--app-muted); --admin-line: var(--app-border); --admin-surface: var(--app-surface); --admin-accent: var(--app-accent); color-scheme: dark; background: #10241c; }
 :root[data-theme='dark'] :is(.rh-admin-workspace, .rh-admin-bar, .rh-admin-health, .rh-admin-directory, .rh-admin-state, .rh-finance-chart, .rh-admin-dock .lg-tab-bar) { background: var(--app-surface); color: var(--app-text); border-color: var(--app-border); }
 :root[data-theme='dark'] .rh-admin-stat-card[data-slot=card] { background: var(--app-surface); border-color: var(--app-border); }

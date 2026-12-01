@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { ChangeEvent, FocusEvent, FormEvent } from 'react'
 import { ApiError, request } from '../api'
 import { GlisseButton } from '../rebuild/GlisseButton'
 import { motion, useReducedMotion } from 'motion/react'
 import { House, LoaderCircle } from 'lucide-react'
-import { LabelInput } from '../rebuild/vendor/spell-label-input'
 import AuthHouse from './AuthHouse'
 import AppearanceControl from '../aparencia/AppearanceControl'
 import AuthFeedback, { type AuthFailure } from './AuthFeedback'
 import GoogleAccess from './GoogleAccess'
+import AuthField from './AuthField'
+import { PASSWORD_MIN, checkAuthField, type AuthFieldErrors, type AuthFieldName } from './authValidation'
 import './auth.css'
 import type { components } from '../../../integracao/api'
 
@@ -60,6 +61,13 @@ export default function Auth({ register, confirm = false }: { register: boolean;
     return id && token && /^[A-Za-z0-9_-]{43}$/.test(token) && /^[a-f0-9-]{36}$/i.test(id) ? { id, token } : null
   })
   const feedbackHeading = useRef<HTMLHeadingElement>(null)
+  // Erros por campo: os da própria tela (antes de enviar) e os que a API devolve (senha errada, código incorreto…).
+  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({})
+  const [credentialsWrong, setCredentialsWrong] = useState(false)
+  const [passwordLength, setPasswordLength] = useState(0)
+  const form = useRef<HTMLFormElement>(null)
+  const focusAfterBusy = useRef<AuthFieldName | null>(null)
+  const creatingPassword = register || newAccount
   useEffect(() => {
     if (confirm) window.history.replaceState(null, '', '/confirmar-email')
     const controller = new AbortController()
@@ -77,6 +85,45 @@ export default function Auth({ register, confirm = false }: { register: boolean;
     return () => window.clearTimeout(timer)
   }, [cooldown])
   useEffect(() => { if (approval === 'aprovado') feedbackHeading.current?.focus() }, [approval])
+  // O fieldset fica desabilitado durante o envio; o foco volta ao campo com erro quando ele é liberado.
+  useEffect(() => {
+    if (busy || !focusAfterBusy.current) return
+    const input = form.current?.elements.namedItem(focusAfterBusy.current)
+    focusAfterBusy.current = null
+    if (input instanceof HTMLInputElement) { input.focus(); input.select() }
+  }, [busy])
+
+  function clearFieldErrors() { setFieldErrors({}); setCredentialsWrong(false) }
+  function field(name: AuthFieldName) {
+    return {
+      name,
+      error: fieldErrors[name],
+      onBlur: (event: FocusEvent<HTMLInputElement>) => {
+        // Só avisa ao sair do campo se algo foi digitado; campo vazio é cobrado ao enviar.
+        if (!event.currentTarget.value) return
+        const message = checkAuthField(name, event.currentTarget.value, creatingPassword)
+        if (message) setFieldErrors(current => ({ ...current, [name]: message }))
+      },
+      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+        const input = event.currentTarget
+        if (name === 'codigo' || name === 'codigoAprovacao') {
+          const digits = input.value.replace(/\D/g, '').slice(0, 6)
+          if (digits !== input.value) input.value = digits
+        }
+        if (name === 'senha') setPasswordLength(input.value.length)
+        if (name === 'email' || name === 'senha') setCredentialsWrong(false)
+        // Com erro na tela, revalida a cada tecla para o aviso sumir assim que o campo fica certo.
+        if (fieldErrors[name]) setFieldErrors(current => ({ ...current, [name]: checkAuthField(name, input.value, creatingPassword) }))
+      },
+    }
+  }
+  function markFields(failure: unknown) {
+    if (!(failure instanceof ApiError)) return
+    if (failure.code === 'INVALID_CREDENTIALS') setCredentialsWrong(true)
+    else if (failure.code === 'CONFLICT' && register) { setFieldErrors(current => ({ ...current, email: 'Já existe uma conta com este e-mail.' })); focusAfterBusy.current = 'email' }
+    else if (failure.code === 'EMAIL_CODE_INVALID') { setFieldErrors(current => ({ ...current, codigo: 'Confira os 6 números do e-mail.' })); focusAfterBusy.current = 'codigo' }
+    else if (failure.code === 'EMAIL_APPROVAL_INVALID') { setFieldErrors(current => ({ ...current, codigoAprovacao: 'Confira o código no outro aparelho.' })); focusAfterBusy.current = 'codigoAprovacao' }
+  }
 
   const showFailure = useCallback((failure: unknown) => {
     const message = failure instanceof ApiError ? failure.userMessage : 'Não foi possível conectar. Verifique sua conexão e tente novamente.'
@@ -94,7 +141,7 @@ export default function Auth({ register, confirm = false }: { register: boolean;
   const googleOnly = register && emailEnabled === false && !!googleClientId
   async function resend() {
     if (!pending || submitting.current || cooldown > 0) return
-    submitting.current = true; setBusy(true); setResending(true); setError(null)
+    submitting.current = true; setBusy(true); setResending(true); setError(null); clearFieldErrors()
     try {
       const { email, finalidade } = pending
       const result = await request<EmailPending>('/auth/email/solicitar', undefined, { email, finalidade, codigoPorEmail: true })
@@ -110,6 +157,21 @@ export default function Auth({ register, confirm = false }: { register: boolean;
     if (submitting.current || expired) return
     if (register && emailEnabled !== true) return
     if (confirm && !proof) return
+    // Confere os campos antes de enviar: o primeiro com problema recebe o foco e a mensagem aparece embaixo dele.
+    const order: AuthFieldName[] = ['nome', 'email', 'senha', 'codigo', 'codigoAprovacao']
+    const found: AuthFieldErrors = {}
+    for (const name of order) {
+      const input = event.currentTarget.elements.namedItem(name)
+      if (input instanceof HTMLInputElement) found[name] = checkAuthField(name, input.value, creatingPassword)
+    }
+    const first = order.find(name => found[name])
+    setFieldErrors(found); setCredentialsWrong(false)
+    if (first) {
+      setError(null)
+      const input = event.currentTarget.elements.namedItem(first)
+      if (input instanceof HTMLInputElement) input.focus()
+      return
+    }
     const fields = new FormData(event.currentTarget)
     // A escolha da casa orienta a próxima tela; não faz parte do contrato de cadastro.
     const input = { email: fields.get('email'), senha: fields.get('senha'), ...(register ? { nome: fields.get('nome') } : {}) }
@@ -125,7 +187,7 @@ export default function Auth({ register, confirm = false }: { register: boolean;
           if ('token' in result) enter(result)
           else setExpiredRequest(pending.solicitacaoId)
         } catch (failure) {
-          if (!newAccount && failure instanceof ApiError && failure.code === 'EMAIL_ACCOUNT_DETAILS_REQUIRED') { setNewAccount(true); return }
+          if (!newAccount && failure instanceof ApiError && failure.code === 'EMAIL_ACCOUNT_DETAILS_REQUIRED') { setNewAccount(true); setPasswordLength(0); return }
           throw failure
         }
       } else if (confirm) {
@@ -136,7 +198,7 @@ export default function Auth({ register, confirm = false }: { register: boolean;
           if ('token' in result) enter(result)
           else setApproval('aprovado')
         } catch (failure) {
-          if (!newAccount && failure instanceof ApiError && failure.code === 'EMAIL_ACCOUNT_DETAILS_REQUIRED') { setNewAccount(true); return }
+          if (!newAccount && failure instanceof ApiError && failure.code === 'EMAIL_ACCOUNT_DETAILS_REQUIRED') { setNewAccount(true); setPasswordLength(0); return }
           if (failure instanceof ApiError && failure.code === 'EMAIL_APPROVAL_REQUIRED') { setApproval('codigo'); return }
           throw failure
         }
@@ -144,8 +206,19 @@ export default function Auth({ register, confirm = false }: { register: boolean;
         const result = await request<EmailPending>(register ? '/auth/register' : '/auth/email/solicitar', undefined,
           register ? { ...input, acaoRepublica: houseAction, codigoPorEmail: true } : { email: input.email, finalidade: 'login', codigoPorEmail: true })
         setPending(pendingRequest(String(input.email), register ? 'cadastro' : 'login', result)); setCooldown(60)
-      } else enter(await request<components['schemas']['Sessao']>('/auth/login', undefined, input))
+      } else {
+        try { enter(await request<components['schemas']['Sessao']>('/auth/login', undefined, input)) } catch (failure) {
+          // A API recusa senhas fora do tamanho com erro de formato; para quem entra, isso é só senha errada.
+          if (failure instanceof ApiError && failure.code === 'VALIDATION_ERROR') {
+            setError({ id: crypto.randomUUID(), message: 'E-mail ou senha inválidos. Confira os dados e tente novamente.', requestId: failure.requestId })
+            setCredentialsWrong(true)
+            return
+          }
+          throw failure
+        }
+      }
     } catch (failure) {
+      markFields(failure)
       showFailure(failure)
     } finally { submitting.current = false; setBusy(false) }
   }
@@ -178,33 +251,36 @@ export default function Auth({ register, confirm = false }: { register: boolean;
         {approval === 'aprovado' ? <div className="auth-email-note" role="status">
           <p>Volte para a tela onde você iniciou o pedido. O RepHouse vai continuar por lá.</p>
         </div> : <>
-        <form className="auth-form" onSubmit={submit} aria-busy={busy}>
+        <form ref={form} className="auth-form" onSubmit={submit} aria-busy={busy} noValidate>
           {newAccount ? <>
             <p className="auth-email-note" role="status">Ainda não existe uma conta com este e-mail. Diga como você se chama e crie uma senha para terminar.</p>
             <fieldset disabled={busy} className="auth-fields">
-              <LabelInput labelPlacement="outside" containerClassName="auth-field" label="Nome" name="nome" placeholder="Como você se chama?" autoComplete="name" required maxLength={120} autoFocus />
-              <LabelInput labelPlacement="outside" containerClassName="auth-field" label="Senha" name="senha" type="password" placeholder="Pelo menos 8 caracteres" autoComplete="new-password" minLength={8} maxLength={128} required />
+              <AuthField {...field('nome')} labelPlacement="outside" containerClassName="auth-field" label="Nome" placeholder="Como você se chama?" autoComplete="name" maxLength={120} autoFocus />
+              <AuthField {...field('senha')} labelPlacement="outside" containerClassName="auth-field" label="Senha" type="password" placeholder={`Pelo menos ${PASSWORD_MIN} caracteres`} autoComplete="new-password" maxLength={128}
+                hint={passwordLength > 0 ? `Pelo menos ${PASSWORD_MIN} caracteres.` : undefined} hintDone={passwordLength >= PASSWORD_MIN} />
             </fieldset>
           </> : pending ? <>
             <p className="auth-email-note auth-code-help">Veja o código de 6 dígitos enviado para <strong>{pending.email}</strong>. Ele vale por 10 minutos.</p>
             <fieldset disabled={busy || expired} className="auth-fields">
-              <LabelInput key={pending.solicitacaoId} labelPlacement="outside" containerClassName="auth-field auth-code-field"
-                label="Código do e-mail" name="codigo" inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
-                autoComplete="one-time-code" autoFocus required />
+              <AuthField key={pending.solicitacaoId} {...field('codigo')} labelPlacement="outside" containerClassName="auth-field auth-code-field"
+                label="Código do e-mail" inputMode="numeric" autoComplete="one-time-code" autoFocus />
             </fieldset>
           </> : approval === 'codigo' ? <>
             <p className="auth-email-note">Digite o código que aparece no aparelho em que você pediu o link. Aprove apenas se você fez esse pedido.</p>
             <fieldset disabled={busy} className="auth-fields">
-              <LabelInput labelPlacement="outside" containerClassName="auth-field" label="Código de aprovação" name="codigoAprovacao" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" required />
+              <AuthField {...field('codigoAprovacao')} labelPlacement="outside" containerClassName="auth-field" label="Código de aprovação" inputMode="numeric" autoComplete="off" />
             </fieldset>
           </> : confirm ? <div className="auth-email-note">
             <p>{proof ? 'Confirme o pedido de acesso para continuar.' : 'O link está incompleto ou já foi removido desta página. Solicite outro para continuar.'}</p>
             <p>O link vale por 10 minutos e pode ser usado uma única vez.</p>
           </div> : <>
           {!googleOnly && <fieldset disabled={busy} className="auth-fields">
-            {register && <LabelInput labelPlacement="outside" containerClassName="auth-field" label="Nome" name="nome" placeholder="Como você se chama?" autoComplete="name" required maxLength={120} />}
-            <LabelInput labelPlacement="outside" containerClassName="auth-field" label="E-mail" name="email" type="email" placeholder="voce@exemplo.com" autoComplete="email" autoCapitalize="none" spellCheck={false} required maxLength={254} />
-            {!magic && <LabelInput labelPlacement="outside" containerClassName="auth-field" label="Senha" name="senha" type="password" placeholder={register ? 'Pelo menos 8 caracteres' : 'Sua senha'} autoComplete={register ? 'new-password' : 'current-password'} minLength={register ? 8 : undefined} maxLength={128} required />}
+            {register && <AuthField {...field('nome')} labelPlacement="outside" containerClassName="auth-field" label="Nome" placeholder="Como você se chama?" autoComplete="name" maxLength={120} />}
+            <AuthField {...field('email')} invalid={credentialsWrong} labelPlacement="outside" containerClassName="auth-field" label="E-mail" type="email" placeholder="voce@exemplo.com" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} />
+            {!magic && <AuthField {...field('senha')} error={credentialsWrong ? 'Confira o e-mail e a senha.' : fieldErrors.senha} labelPlacement="outside" containerClassName="auth-field" label="Senha" type="password"
+              placeholder={register ? `Pelo menos ${PASSWORD_MIN} caracteres` : 'Sua senha'} autoComplete={register ? 'new-password' : 'current-password'} maxLength={128}
+              // A dica só aparece ao digitar, para a tela de cadastro caber sem rolagem em 1366×768.
+              hint={register && passwordLength > 0 ? `Pelo menos ${PASSWORD_MIN} caracteres.` : undefined} hintDone={passwordLength >= PASSWORD_MIN} />}
           </fieldset>}
           {register && <fieldset className="auth-house-choice" disabled={busy} aria-describedby="auth-house-help">
             <legend>Sua república</legend>
@@ -233,7 +309,7 @@ export default function Auth({ register, confirm = false }: { register: boolean;
         {pending ? <button type="button" className="auth-email-back" disabled={busy || cooldown > 0} onClick={() => void resend()}>
           {resending ? 'Enviando…' : cooldown > 0 ? `Reenviar em ${cooldown}s` : 'Reenviar código'}
         </button> : confirm || newAccount ? <a className="auth-email-back" href="/login">Voltar ao login</a>
-          : !register && emailEnabled && <button type="button" className="auth-email-back" disabled={busy} onClick={() => { setMagic(value => !value); setError(null) }}>{magic ? 'Usar minha senha' : 'Entrar com código por e-mail'}</button>}
+          : !register && emailEnabled && <button type="button" className="auth-email-back" disabled={busy} onClick={() => { setMagic(value => !value); setError(null); clearFieldErrors() }}>{magic ? 'Usar minha senha' : 'Entrar com código por e-mail'}</button>}
         </>}
         {/* No cadastro, o aviso dos termos ocupa o lugar da frase decorativa, sem aumentar a tela (LGPD, 26/11/2026). */}
         {register || newAccount
