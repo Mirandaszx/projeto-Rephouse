@@ -78,6 +78,22 @@ event: http AND status >= 400
 requestId: "identificador-retornado-pela-api"
 ```
 
+## Logs da produção (Render) no mesmo Kibana
+
+O site publicado em https://rephouse.onrender.com também pode aparecer no Kibana local. O Deployment `coletor-render` (namespace de observabilidade) consulta a API de logs do Render a cada 10 segundos e grava as linhas JSON da aplicação em `rephouse-api-*`, marcadas com `deployment.environment.name: render`. Na primeira execução, ele traz as últimas 2 horas.
+
+```powershell
+$env:RENDER_API_KEY = [Environment]::GetEnvironmentVariable('RENDER_API_KEY','User')
+node infra/devops/operar.mjs render
+```
+
+- A chave do Render vem só do ambiente e vai direto para o Secret `coletor-render`; não é gravada no repositório nem no `credenciais.json`.
+- O coletor usa uma API key própria do Elasticsearch, limitada a `create_doc` em `rephouse-api-*`, sem leitura.
+- Só entram as linhas com `event` (os mesmos logs seguros da API); mensagens da plataforma e de build são descartadas. Cada log usa o id do Render como `_id`, então reprocessar não duplica.
+- O coletor precisa do Kubernetes ligado. Os logs que chegarem com o cluster desligado são buscados de novo na próxima partida, dentro da janela de 2 horas.
+
+No Kibana, filtre por `deployment.environment.name : "render"` para ver só a produção, ou `deployment.environment.name : "demo-local"` para ver só a demo do Kubernetes. Para conferir o coletor: `kubectl --context docker-desktop -n rephouse-observabilidade logs deployment/coletor-render`.
+
 ## Pipeline e verificações locais
 
 ```powershell

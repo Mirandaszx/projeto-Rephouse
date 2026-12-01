@@ -1,0 +1,31 @@
+# Coletor dos logs do Render (produção) para o Elasticsearch da demonstração.
+# Fica fora do kustomization: só é aplicado por `node infra/devops/operar.mjs render`,
+# que cria o Secret `coletor-render` e o ConfigMap com o código.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: coletor-render, namespace: rephouse-observabilidade, labels: {app: coletor-render}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: coletor-render}}
+  template:
+    metadata: {labels: {app: coletor-render}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: coletor
+          # Reaproveita a imagem distroless da API (Node 24, usuário limitado).
+          image: rephouse-api:local
+          imagePullPolicy: IfNotPresent
+          command: [/nodejs/bin/node, /coletor/coletor-render.mjs]
+          env:
+            - {name: NODE_EXTRA_CA_CERTS, value: /certs/ca.crt}
+          envFrom: [{secretRef: {name: coletor-render}}]
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {cpu: 200m, memory: 192Mi}}
+          volumeMounts:
+            - {name: codigo, mountPath: /coletor, readOnly: true}
+            - {name: certs, mountPath: /certs, readOnly: true}
+      volumes:
+        - {name: codigo, configMap: {name: coletor-render-codigo}}
+        - {name: certs, secret: {secretName: elastic-tls-public}}

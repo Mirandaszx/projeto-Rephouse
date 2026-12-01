@@ -202,6 +202,43 @@ async function dashboard(state) {
     if(!regra.ok&&regra.status!==409)throw new Error(`Regra de alerta não criada (${regra.status}).`)
   }finally{f.close()}
 }
+// Logs da produção (Render) no mesmo Kibana: a chave do Render vem só do ambiente e vai direto
+// para um Secret do cluster; o coletor recebe uma API key do Elasticsearch que só cria documentos.
+async function renderService(key) {
+  const alvo = process.env.RENDER_SERVICE_URL ?? 'https://rephouse.onrender.com'
+  const response = await fetch('https://api.render.com/v1/services?limit=100', { headers: { authorization: `Bearer ${key}`, accept: 'application/json' } })
+  if (!response.ok) throw new Error(`A API do Render recusou a chave (${response.status}).`)
+  const services = (await response.json()).map(item => item.service)
+  const service = services.find(item => item.serviceDetails?.url === alvo)
+  if (!service) throw new Error(`Nenhum serviço do Render com a URL ${alvo}. Defina RENDER_SERVICE_URL se ela for outra.`)
+  return service
+}
+async function renderCollector(state) {
+  const key = process.env.RENDER_API_KEY
+  if (!key) throw new Error('Defina RENDER_API_KEY no ambiente (chave da API do Render). Ela não é gravada em disco.')
+  await context()
+  const service = await renderService(key)
+  const manifest = JSON.parse(await readFile(resolve(local, 'imagens.json'), 'utf8'))
+  if (!state.renderColetorApiKey) {
+    const f = await forward(obs, 'elasticsearch', 9200)
+    try {
+      const created = await elastic(state, f.port, '/_security/api_key', 'POST', { name: 'rephouse-coletor-render',
+        role_descriptors: { writer: { cluster: [], indices: [{ names: ['rephouse-api-*'], privileges: ['auto_configure', 'create_doc'] }] } } })
+      state.renderColetorApiKey = `${created.id}:${created.api_key}`
+      await writeFile(stateFile, JSON.stringify(state, null, 2), { mode: 0o600 })
+    } finally { f.close() }
+  }
+  await secret(obs, 'coletor-render', { RENDER_API_KEY: key, RENDER_OWNER_ID: service.ownerId, RENDER_SERVICE_ID: service.id, ELASTIC_API_KEY: state.renderColetorApiKey })
+  const code = (await kube(['-n', obs, 'create', 'configmap', 'coletor-render-codigo', '--from-file=infra/devops/coletor-render.mjs', '--dry-run=client', '-o', 'json'], { capture: true })).out
+  await kube(['apply', '-f', '-'], { input: code, capture: true })
+  const api = manifest.images.find(image => image.name === 'api').image
+  const yaml = (await readFile('infra/devops/kubernetes/coletor-render.yaml', 'utf8')).replace('image: rephouse-api:local', `image: ${api}`)
+  await kube(['apply', '-f', '-'], { input: yaml })
+  // Secret e ConfigMap não reiniciam o Pod sozinhos.
+  await kube(['-n', obs, 'rollout', 'restart', 'deployment/coletor-render'])
+  await kube(['-n', obs, 'rollout', 'status', 'deployment/coletor-render', '--timeout=180s'])
+  console.log(`Coletor do Render ativo para "${service.name}". No Kibana, filtre por deployment.environment.name : "render".`)
+}
 async function access() {
   await context()
   console.log('RepHouse: http://localhost:5180/login\nKibana: http://localhost:5601\nCredenciais exclusivas: .devops-local/devops/credenciais.json (não compartilhar). Ctrl+C encerra somente os acessos.')
@@ -212,7 +249,7 @@ async function access() {
 }
 async function main() {
   const action=process.argv[2]
-  if(!['preparar','build','implantar','acessar','status','parar','dashboard'].includes(action))throw new Error('Use preparar, build, implantar, acessar, status, parar ou dashboard.')
+  if(!['preparar','build','implantar','acessar','status','parar','dashboard','render'].includes(action))throw new Error('Use preparar, build, implantar, acessar, status, parar, dashboard ou render.')
   if(action==='preparar'){await prepare();console.log('Credenciais locais preparadas; .env principal não foi acessado.');return}
   if(action==='acessar'){await access();return}
   await prepare()
@@ -221,6 +258,7 @@ async function main() {
     if(action==='build')await build()
     if(action==='implantar')await deploy()
     if(action==='dashboard'){await context();await dashboard(await prepare())}
+    if(action==='render')await renderCollector(await prepare())
     if(action==='status'){await context();for(const ns of [app,obs])await kube(['-n',ns,'get','pods,svc,pvc'])}
     if(action==='parar'){
       await context()
