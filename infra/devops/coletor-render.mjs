@@ -14,6 +14,8 @@ const RENDER_SERVICE_ID = obrigatoria('RENDER_SERVICE_ID')
 const ELASTICSEARCH_URL = process.env.ELASTICSEARCH_URL ?? 'https://elasticsearch:9200'
 const ELASTIC_API_KEY = Buffer.from(obrigatoria('ELASTIC_API_KEY')).toString('base64')
 const INTERVALO_MS = Number(process.env.INTERVALO_SEGUNDOS ?? 10) * 1000
+const HISTORICO_MINUTOS = Number(process.env.HISTORICO_MINUTOS ?? 7 * 24 * 60)
+const JANELA_MAXIMA_MS = 6 * 60 * 60_000
 // Logs chegam à API do Render com algum atraso: cada ciclo relê o último minuto, e o _id evita duplicatas.
 const SOBREPOSICAO_MS = 60_000
 const UMA_VEZ = process.env.UMA_VEZ === 'true'
@@ -78,7 +80,15 @@ async function gravar(itens) {
 async function ciclo(inicio, fim) {
   let janela = { inicio, fim }, lidos = 0, novos = 0
   for (;;) {
-    const pagina = await buscarPagina(janela.inicio, janela.fim)
+    let pagina
+    try {
+      pagina = await buscarPagina(janela.inicio, janela.fim)
+    } catch (error) {
+      if (!(error instanceof LimiteRender) || UMA_VEZ) throw error
+      registrar('coletor_render_limite', { esperaSegundos: error.segundos })
+      await esperar(error.segundos * 1000)
+      continue
+    }
     lidos += pagina.logs.length
     const itens = pagina.logs.map(log => [log.id, documento(log)]).filter(([, doc]) => doc)
     if (itens.length) novos += await gravar(itens)
@@ -89,20 +99,27 @@ async function ciclo(inicio, fim) {
 }
 
 async function principal() {
-  let inicio = new Date(Date.now() - Number(process.env.HISTORICO_MINUTOS ?? 120) * 60_000)
+  let inicio = new Date(Date.now() - HISTORICO_MINUTOS * 60_000)
+  let recuperandoHistorico = true
   registrar('coletor_render_iniciado', { servico: RENDER_SERVICE_ID, desde: inicio.toISOString() })
   for (;;) {
-    const fim = new Date()
+    const agora = Date.now()
+    const fim = new Date(Math.min(agora, inicio.getTime() + JANELA_MAXIMA_MS))
     try {
       const { lidos, novos } = await ciclo(inicio.toISOString(), fim.toISOString())
       inicio = new Date(fim.getTime() - SOBREPOSICAO_MS)
       if (novos || UMA_VEZ) registrar('coletor_render_ciclo', { lidos, novos })
+      if (fim.getTime() < agora) continue
+      if (recuperandoHistorico) {
+        registrar('coletor_render_historico_concluido', { ate: fim.toISOString() })
+        recuperandoHistorico = false
+      }
       if (UMA_VEZ) return
       await esperar(INTERVALO_MS)
     } catch (error) {
       registrar('coletor_render_erro', { mensagem: error.message })
       if (UMA_VEZ) { process.exitCode = 1; return }
-      await esperar(error instanceof LimiteRender ? error.segundos * 1000 : 30_000)
+      await esperar(30_000)
     }
   }
 }
