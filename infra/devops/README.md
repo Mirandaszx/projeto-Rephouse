@@ -92,7 +92,9 @@ node infra/devops/operar.mjs render
 - Só entram as linhas com `event` (os mesmos logs seguros da API); mensagens da plataforma e de build são descartadas. Cada log usa o id do Render como `_id`, então reprocessar não duplica.
 - O coletor precisa do Kubernetes ligado. Os logs que chegarem com o cluster desligado são buscados de novo na próxima partida, dentro da janela de 2 horas.
 
-No Kibana, filtre por `deployment.environment.name : "render"` para ver só a produção, ou `deployment.environment.name : "demo-local"` para ver só a demo do Kubernetes. Para conferir o coletor: `kubectl --context docker-desktop -n rephouse-observabilidade logs deployment/coletor-render`.
+Abra o painel [RepHouse — produção no Render](http://localhost:5601/app/dashboards#/view/rephouse-devops-render). Ele abre com as últimas duas horas e com o filtro `deployment.environment.name: "render"` já aplicado. Se o painel ainda não estiver no Kibana de uma instalação existente, importe-o com `node infra/devops/operar.mjs dashboard`.
+
+Para ver os registros individuais no Discover, selecione `rephouse-api-*` e aplique `deployment.environment.name: "render"`. Para conferir o coletor, use `kubectl --context docker-desktop -n rephouse-observabilidade logs deployment/coletor-render`.
 
 ## Pipeline e verificações locais
 
