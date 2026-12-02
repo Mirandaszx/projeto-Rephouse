@@ -1,0 +1,1744 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.5em}
+\usepackage{microtype}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.7em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.45em}
+\begin{document}
+\begin{titlepage}\centering\vspace*{2cm}
+{\Large Ciência da Computação\\Fábrica de Software\par}
+\vspace{2cm}{\Huge\bfseries RepHouse\par}
+\vspace{0.5cm}{\LARGE Gestão de casas e repúblicas compartilhadas\par}
+\vspace{1cm}{\large Documentação Final AV2\\Versão 2.0\par}
+\vfill{\large Erick Alves de Souza\\Gabriel Marques Barbosa de Santana\\João Victor Florêncio\\Mateus De Miranda Santos Moura\\Miquéias Ferreira Barros\\João Lucas\\Lucas Soares\\Adriano Mikhael\\Patrick José Viana Costa\par}
+\vspace{0.7cm}Professor: Anderlan\\Maceió, novembro de 2026\end{titlepage}
+
+\section*{Sumário e leitura rápida}
+\section*{Sumário}
+\addcontentsline{toc}{section}{Sumário}
+1. PROBLEMA E CONTEXTO TÉCNICO . . . . . . . . . . . . . . . . . . . . . . . . 6\par
+\subsection{Problema e público . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6}
+\subsection{Funcionalidades . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6}
+\subsection{Tipo de aplicação e estimativa de uso . . . . . . . . . . . . . . . . . . . . . . . . . . 7}
+\subsection{Características do problema que guiaram as decisões técnicas . . . . . . . . . . . . . 7}
+\subsection{Requisitos não funcionais e restrições . . . . . . . . . . . . . . . . . . . . . . . . . . 7}
+\subsection{Tecnologias consideradas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7}
+2. PRODUTO, ESTRATÉGIA E VIABILIDADE . . . . . . . . . . . . . . . . . . . . . 8\par
+\subsection{Validação do problema (pilar 1) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8}
+\subsection{Alternativas e diferencial: por que não a planilha (pilar 3) . . . . . . . . . . . . . . . 8}
+\subsection{Modelo de negócio e unit economics (pilar 2) . . . . . . . . . . . . . . . . . . . . . 9}
+\subsection{Análise SWOT (forças, fraquezas, oportunidades e ameaças) . . . . . . . . . . . . . 10}
+\subsection{Análise PESTEL (fatores políticos, econômicos, sociais, tecnológicos, ecológicos e}
+legais) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11\par
+\subsection{Ações decorrentes das análises . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11}
+\subsection{Viabilidade técnica e operacional . . . . . . . . . . . . . . . . . . . . . . . . . . . 11}
+\subsection{Viabilidade econômica: custo total de propriedade (TCO) e retorno sobre o}
+investimento (ROI) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12\par
+\subsection{Métrica principal (North Star) proposta . . . . . . . . . . . . . . . . . . . . . . . . 14}
+3. ESCOPO, REQUISITOS E RASTREABILIDADE . . . . . . . . . . . . . . . . . . 15\par
+\subsection{Fronteiras da entrega . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15}
+\subsection{Requisitos funcionais . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15}
+\subsection{Requisitos não funcionais . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16}
+\subsection{Estrutura Analítica do Projeto (EAP) . . . . . . . . . . . . . . . . . . . . . . . . . 17}
+\subsection{Telas do produto . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18}
+\subsection{Matriz de rastreabilidade . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20}
+\subsection{Jornada central: o morador assume e conclui uma tarefa . . . . . . . . . . . . . . . 21}
+
+\section*{Sumário e leitura rápida}
+\subsection{Mudanças de escopo . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21}
+4. PROCESSO, DEMANDAS E VERSIONAMENTO . . . . . . . . . . . . . . . . . . 22\par
+\subsection{Modelo de trabalho . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22}
+\subsection{Gestão de demandas (reconstrução retrospectiva) . . . . . . . . . . . . . . . . . . . 22}
+\subsection{Padrões e reutilização . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23}
+5. ARQUITETURA, INFRAESTRUTURA E ENTREGA . . . . . . . . . . . . . . . . 24\par
+\subsection{Stack: escolha, alternativa e justificativa . . . . . . . . . . . . . . . . . . . . . . . . 24}
+\subsection{Diagrama arquitetural . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24}
+\subsection{Componentes e responsabilidades . . . . . . . . . . . . . . . . . . . . . . . . . . . 25}
+\subsection{APIs, autenticação e erros . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25}
+\subsection{Banco de dados . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26}
+\subsection{Infraestrutura e ambientes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26}
+\subsection{Escalabilidade . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26}
+\subsection{Preparação reproduzível . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26}
+\subsection{Integração e disponibilização . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27}
+\subsection{Kubernetes e Kibana (complemento pedido pela matéria de DevOps) . . . . . . . . 27}
+\subsection{Operação e manutenção . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27}
+6. TEMPO E CUSTOS . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28\par
+\subsection{Cronograma realizado . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28}
+\subsection{Horas por integrante . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28}
+7. QUALIDADE E TESTES . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29\par
+\subsection{Estratégia . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29}
+\subsection{Resultados com data . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29}
+\subsection{Casos de teste representativos . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 30}
+\subsection{Testes manuais e com usuários . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 30}
+\subsection{Defeitos encontrados e corrigidos em novembro . . . . . . . . . . . . . . . . . . . 31}
+\subsection{O que não foi testado . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31}
+
+\section*{Sumário e leitura rápida}
+8. EQUIPE, RESPONSABILIDADES E COMUNICAÇÃO . . . . . . . . . . . . . . . 32\par
+\subsection{Funções e evidências . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32}
+\subsection{Matriz de responsabilidades (RACI) . . . . . . . . . . . . . . . . . . . . . . . . . . 32}
+\subsection{Comunicação . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33}
+\subsection{Uso de inteligência artificial . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33}
+\subsection{Riscos de equipe e resposta . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34}
+9. RISCOS E AQUISIÇÕES . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35\par
+\subsection{Registro de riscos . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35}
+\subsection{Aquisições e serviços externos . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35}
+10. CONSOLIDAÇÃO, ROADMAP E PRÓXIMOS PASSOS . . . . . . . . . . . . . . 36\par
+\subsection{Roadmap de 90 dias (proposta) . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36}
+\subsection{Uso dos R\$ 50 mil (proposta) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36}
+\subsection{Catálogo de evidências . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37}
+11. FECHAMENTO E CONFERÊNCIA . . . . . . . . . . . . . . . . . . . . . . . . . 38\par
+\subsection{Previsto, realizado e pendente . . . . . . . . . . . . . . . . . . . . . . . . . . . . 38}
+GLOSSÁRIO . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 39\par
+REFERÊNCIAS . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 40\par
+Leitura rápida para a banca. Problema e validação: 2.1. Modelo de negócio, Custo\par
+de Aquisição de Clientes (CAC) e valor do cliente ao longo do tempo (LTV, lifetime value):\par
+\subsection{e 2.8. Diferencial ("por que não a planilha"): 2.2. Métrica principal: 2.9. Roadmap de 90}
+dias e uso dos R\$ 50 mil: 10. Produto e testes: 3 e 7. Kubernetes e Kibana: 5.10. Conferência\par
+de todos os requisitos: 11.\par
+Convenções: concluído tem verificação registrada; em andamento tem parte feita;\par
+planejado não começou. Valores marcados como estimativa, simulação, hipótese ou proposta\par
+não são medições.\par
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Função} & \textbf{O que o usuário faz} & \textbf{Situação} \\ \hline
+Acesso & Cria a conta no site, confirma o cadastro pelo link enviado ao e-mail, realiza login com senha, link de acesso ou Google e encerra a sessão com sua revogação. & Concluído (CI aprovada), exceto o Google, em andamento (RF-AMP-04): falta o identificador de cliente (Client ID) do Google para produção \\ \hline
+Casa & Depois do cadastro, escolhe entre entrar por convite ou criar uma república; pode sair, trocar de casa e o Administrador pode transferir a administração. & Concluído (CI aprovada) \\ \hline
+Despesas & Cria contas, divide igualmente em centavos e registra pagamento parcial com comprovante. & Concluído (CI aprovada) \\ \hline
+Recorrências & Cadastra contas mensais recorrentes com participantes escolhidos e data final opcional. & Concluído (CI aprovada) \\ \hline
+Tarefas & Cria, assume, conclui, libera e reabre tarefas da casa. & Concluído (CI aprovada) \\ \hline
+Notificações & Recebe avisos de tarefas, vencimentos, entrada ou saída de moradores em tempo real. & Concluído (CI aprovada) \\ \hline
+Perfil e visão geral & Edita nome e foto, consulta o próprio histórico financeiro e pode usar o Modo simples, com menos informação por tela. & Concluído (CI aprovada) \\ \hline
+Privacidade (Lei Geral de Proteção de Dados Pessoais, LGPD) & Lê a política e os termos, exporta os próprios dados e exclui a conta com anonimização; dados vencidos são apagados automaticamente. & Concluído (CI aprovada) \\ \hline
+Administração & O MASTER lista, filtra e bloqueia usuários ou repúblicas. & Concluído (CI aprovada) \\ \hline
+\end{tabular}\end{center}
+\section{Problema E Contexto Técnico}
+O RepHouse reúne num só lugar os moradores, as contas e as tarefas de casas\par
+compartilhadas, que hoje ficam espalhadas entre grupos de mensagens, planilhas, papel e\par
+aplicativos de banco. A versão 4.2.0 funciona completa em ambiente local, e a integração\par
+contínua está toda aprovada. A aplicação está publicada no Render e funcionando em\par
+https://rephouse.onrender.com.\par
+\subsection{Problema e público}
+Quem divide uma casa precisa controlar contas, divisões de valores, tarefas domésticas\par
+e responsabilidades. Com a informação dispersa, surgem contas esquecidas, dúvida sobre\par
+quem pagou, divisões erradas e falta de histórico. Entre as 9 pessoas da pesquisa que moram\par
+ou já moraram em casa compartilhada, 6 têm dificuldade para organizar tarefas ou despesas às\par
+vezes ou com frequência (Tabela 2).\par
+Público: estudantes em república, jovens que vivem em apartamentos e grupos que\par
+querem dividir contas e tarefas. O sistema tem três perfis: usuário (USUARIO\_NORMAL),\par
+administrador (USUARIO\_ADMIN) e MASTER, que administra a plataforma.\par
+\subsection{Funcionalidades}
+\par\medskip\noindent\textbf{Tabela 1 – Funcionalidades do RepHouse e situação}\par
+Função O que o usuário faz Situação\par
+Acesso Cria a conta no site, confirma o cadastro pelo link enviado ao Concluído (CI aprovada), exceto\par
+e-mail, realiza login com senha, link de acesso ou Google e o Google, em andamento\par
+encerra a sessão com sua revogação. (RF-AMP-04): falta o\par
+identificador de cliente (Client\par
+ID) do Google para produção\par
+Casa Depois do cadastro, escolhe entre entrar por convite ou criar Concluído (CI aprovada)\par
+uma república; pode sair, trocar de casa e o Administrador pode\par
+transferir a administração.\par
+Despesas Cria contas, divide igualmente em centavos e registra Concluído (CI aprovada)\par
+pagamento parcial com comprovante.\par
+Recorrências Cadastra contas mensais recorrentes com participantes Concluído (CI aprovada)\par
+escolhidos e data final opcional.\par
+Tarefas Cria, assume, conclui, libera e reabre tarefas da casa. Concluído (CI aprovada)\par
+Notificações Recebe avisos de tarefas, vencimentos, entrada ou saída de Concluído (CI aprovada)\par
+moradores em tempo real.\par
+Perfil e visão geral Edita nome e foto, consulta o próprio histórico financeiro e Concluído (CI aprovada)\par
+pode usar o Modo simples, com menos informação por tela.\par
+Privacidade (Lei Lê a política e os termos, exporta os próprios dados e exclui a Concluído (CI aprovada)\par
+Geral de Proteção de conta com anonimização; dados vencidos são apagados\par
+Dados Pessoais, automaticamente.\par
+LGPD)\par
+Administração O MASTER lista, filtra e bloqueia usuários ou repúblicas. Concluído (CI aprovada)\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+"Concluído (CI aprovada)" significa que o critério foi verificado por testes\par
+automatizados aprovados na integração contínua (CI) de 26/11/2026. O aceite formal com\par
+usuários reais não foi feito.\par
+\subsection{Tipo de aplicação e estimativa de uso}
+Aplicação web responsiva: interface React de página única e API (interface de\par
+programação de aplicações) em HTTP e JSON, usada no celular ou no computador, sem\par
+aplicativo nativo. A referência é de 1.000 contas e 100 repúblicas. Na medição local de\par
+17/10/2026 (versão 2.0.1), a latência p95 sem anexos foi de 177,5 ms na leitura e 219,5 ms na\par
+escrita.\par
+\subsection{Características do problema que guiaram as decisões técnicas}
+Divisão de dinheiro, uso simultâneo, rede instável e dados pessoais levaram a rateio em\par
+centavos, transações serializáveis, chave de idempotência e arquivos privados.\par
+\subsection{Requisitos não funcionais e restrições}
+Os requisitos não funcionais principais são segurança, integridade financeira,\par
+privacidade, desempenho e usabilidade (seção 3.3). Restrições: prazo acadêmico, sem\par
+infraestrutura paga, dados fictícios na demonstração e nenhuma movimentação real de\par
+dinheiro.\par
+\subsection{Tecnologias consideradas}
+O primeiro protótipo foi feito em Django com SQLite. Em outubro de 2026 a equipe\par
+migrou para Node.js com TypeScript, Express e PostgreSQL, para usar uma só linguagem\par
+com a interface React e ter transações serializáveis.\par
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Resultado} & \textbf{Todos (15)} & \textbf{Moram ou já moraram em casa compartilhada (9)} \\ \hline
+Têm dificuldade para organizar tarefas ou despesas às vezes ou com mais frequência & 12 (80\%) & 6 \\ \hline
+Dizem que reunir tarefas, despesas e avisos num app facilitaria muito & 12 (80\%) & 7 \\ \hline
+Responderam "Sim" para testar o app em casa (os outros, "Talvez") & 11 (73\%) & 6 \\ \hline
+Organizam a casa só em conversas presenciais & 8 (53\%) & 7 \\ \hline
+\end{tabular}\end{center}
+\section{Produto, Estratégia E Viabilidade}
+O RepHouse é viável com condições. A dor foi indicada por uma pesquisa real com 15\par
+pessoas e a base técnica está pronta e testada. Preço, CAC e permanência ainda são simulação,\par
+e nenhum piloto foi feito.\par
+\subsection{Validação do problema (pilar 1)}
+A pesquisa foi um Google Forms anônimo, com 10 perguntas, aplicado por João Victor\par
+Florêncio, com 15 respostas em dois dias.\par
+\par\medskip\noindent\textbf{Tabela 2 – Resultados da pesquisa com moradores}\par
+Resultado Todos (15) Moram ou já moraram em casa\par
+compartilhada (9)\par
+Têm dificuldade para organizar tarefas ou despesas 12 (80\%) 6\par
+às vezes ou com mais frequência\par
+Dizem que reunir tarefas, despesas e avisos num app 12 (80\%) 7\par
+facilitaria muito\par
+Responderam "Sim" para testar o app em casa (os 11 (73\%) 6\par
+outros, "Talvez")\par
+Organizam a casa só em conversas presenciais 8 (53\%) 7\par
+\par\smallskip\noindent\footnotesize Fonte: Pesquisa RepHouse no Google Forms, 15 respostas anônimas, 22 e 23/11/2026.\normalsize\par\medskip
+\par\medskip\noindent\textbf{Figura 1 – Dificuldades mais citadas na pesquisa com moradores}\par
+\par\smallskip\noindent\footnotesize Fonte: Pesquisa RepHouse no Google Forms, 22 e 23/11/2026.\normalsize\par\medskip
+Limites da pesquisa: amostra de conveniência; 6 das 15 pessoas nunca moraram em\par
+casa compartilhada; foi aplicada depois do código; não perguntou preço nem fez entrevista em\par
+profundidade. Interesse em testar é intenção, não uso.\par
+\subsection{Alternativas e diferencial: por que não a planilha (pilar 3)}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-8-image-1.png}\caption{Imagem extraída da página 8 do PDF de origem.}\end{figure}
+
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{Alternativa} & \textbf{Respondentes que usam} & \textbf{O que resolve} & \textbf{O que fica de fora para uma casa compartilhada} \\ \hline
+Conversa presencial & 8 & Acordo rápido entre quem está em casa & Nada fica registrado: quem pagou, quanto falta e quem ficou com cada tarefa dependem da memória \\ \hline
+Grupo de WhatsApp & 3 & Comunicação rápida & Comprovantes e lembretes se perdem entre mensagens; não há saldo por pessoa \\ \hline
+Planilha (Excel ou Google Sheets) & 1 & Contas e divisão manual & Qualquer um edita as fórmulas; não avisa vencimentos; depende de alguém manter \\ \hline
+App de dividir contas (como Splitwise) & Não citado & Rateio e saldos & Não organiza tarefas domésticas nem a entrada e a saída de moradores \\ \hline
+Outro & 3 & Variável & Não detalhado nas respostas \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Plano} & \textbf{Preço (hipótese)} & \textbf{O que inclui} \\ \hline
+Grátis & R\$ 0 & Até 4 moradores; despesas com rateio, pagamentos com comprovante, tarefas e avisos; histórico dos últimos 6 meses \\ \hline
+Mensal & R\$ 19,90 por casa ao mês & Moradores sem limite, contas recorrentes automáticas e histórico completo \\ \hline
+Trimestral & R\$ 53,70 a cada 3 meses (R\$ 17,90 ao mês, 10\% de desconto) & O mesmo do mensal, com preço menor para quem fica mais tempo \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Tabela 3 – Alternativas usadas pelos respondentes e o que deixam de fora}\par
+Alternativa Respondentes O que resolve O que fica de fora para uma casa\par
+que usam compartilhada\par
+Conversa presencial 8 Acordo rápido entre Nada fica registrado: quem pagou, quanto\par
+quem está em casa falta e quem ficou com cada tarefa\par
+dependem da memória\par
+Grupo de 3 Comunicação rápida Comprovantes e lembretes se perdem entre\par
+WhatsApp mensagens; não há saldo por pessoa\par
+Planilha (Excel ou 1 Contas e divisão Qualquer um edita as fórmulas; não avisa\par
+Google Sheets) manual vencimentos; depende de alguém manter\par
+App de dividir Não citado Rateio e saldos Não organiza tarefas domésticas nem a\par
+contas (como entrada e a saída de moradores\par
+Splitwise)\par
+Outro 3 Variável Não detalhado nas respostas\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe com dados da pesquisa (22 e 23/11/2026).\normalsize\par\medskip
+O que o RepHouse faz e a planilha não faz, já implementado e testado:\par
+(cid:127) Calcula a parte de cada morador em centavos exatos e atualiza o saldo a cada\par
+pagamento;\par
+(cid:127) Dá permissões por perfil, e ninguém altera o pagamento de outro;\par
+(cid:127) Avisa vencimentos e tarefas em tempo real;\par
+(cid:127) Impede que duas pessoas assumam a mesma tarefa ou paguem além do saldo;\par
+(cid:127) Preserva o histórico de contas e comprovantes quando um morador sai.\par
+Defensibilidade (proposta, não demonstrada). O diferencial é o fluxo completo de\par
+uma república num só lugar. O histórico acumulado e o convite por código tendem a reter a\par
+casa.\par
+\subsection{Modelo de negócio e unit economics (pilar 2)}
+Todos os valores desta subseção são simulação. O modelo proposto é freemium por\par
+casa, com três planos (Tabela 4).\par
+\par\medskip\noindent\textbf{Tabela 4 – Planos propostos (hipótese)}\par
+Plano Preço (hipótese) O que inclui\par
+Grátis R\$ 0 Até 4 moradores; despesas com rateio, pagamentos com\par
+comprovante, tarefas e avisos; histórico dos últimos 6\par
+meses\par
+Mensal R\$ 19,90 por casa ao mês Moradores sem limite, contas recorrentes automáticas e\par
+histórico completo\par
+Trimestral R\$ 53,70 a cada 3 meses (R\$ 17,90 O mesmo do mensal, com preço menor para quem fica\par
+ao mês, 10\% de desconto) mais tempo\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Premissa} & \textbf{Valor simulado} & \textbf{Justificativa da hipótese} \\ \hline
+Preço & R\$ 19,90 por casa ao mês & Numa casa de 4 pessoas, cerca de R\$ 4,98 por morador; 10 dos 15 respondentes indicaram residências de 3 ou 4 pessoas \\ \hline
+Margem de contribuição & 60\% & Reserva para hospedagem, e-mail e tributos, ainda não cotados \\ \hline
+Permanência média & 10 meses & Uma casa estudantil costuma se reorganizar a cada ano letivo ou contrato de aluguel \\ \hline
+CAC & R\$ 30 por casa & Exemplo de cálculo: R\$ 300 em divulgação paga em grupos universitários trazendo 10 casas; a indicação entre moradores reduz esse custo \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Fator} & \textbf{Situação} & \textbf{Consequência concreta} \\ \hline
+Força & Integridade financeira garantida no banco: idempotência e histórico preservado. & O argumento "por que não a planilha" tem base técnica demonstrável. \\ \hline
+Força & Testes automatizados de backend e interface aprovados na integração contínua. & Novas funções entram sem quebrar as regras de negócio. \\ \hline
+Fraqueza & Validação feita por pesquisa de conveniência, sem entrevista nem piloto. & O peso de 30\% da validação tem evidência, mas rasa. \\ \hline
+Fraqueza & Código concentrado em um integrante (47 de 51 commits). & A ausência dele atrasa correções; exige documentação e pareamento. \\ \hline
+Oportunidade & Moradia compartilhada é comum entre estudantes. & Serve a qualquer ambiente que divide contas e tarefas. \\ \hline
+Ameaça & Hábito de resolver tudo conversando ou no WhatsApp, grátis e conhecido. & A entrada precisa ser curta: criar a casa e convidar por código. \\ \hline
+Ameaça & LGPD e exposição de dados pessoais e comprovantes. & Política, exportação e anonimização já implementadas. \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Tabela 5 – Premissas simuladas para o cálculo do LTV}\par
+Premissa Valor simulado Justificativa da hipótese\par
+Preço R\$ 19,90 por casa ao Numa casa de 4 pessoas, cerca de R\$ 4,98 por morador;\par
+mês 10 dos 15 respondentes indicaram residências de 3 ou 4\par
+pessoas\par
+Margem de contribuição 60\% Reserva para hospedagem, e-mail e tributos, ainda não\par
+cotados\par
+Permanência média 10 meses Uma casa estudantil costuma se reorganizar a cada ano\par
+letivo ou contrato de aluguel\par
+CAC R\$ 30 por casa Exemplo de cálculo: R\$ 300 em divulgação paga em\par
+grupos universitários trazendo 10 casas; a indicação\par
+entre moradores reduz esse custo\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+Cada casa devolveria cerca de 4 vezes o custo de aquisição, recuperado em 2,5 meses.\par
+Os números mostram o raciocínio, não uma previsão.\par
+\subsection{Análise SWOT (forças, fraquezas, oportunidades e ameaças)}
+\par\medskip\noindent\textbf{Tabela 6 – Análise SWOT do RepHouse}\par
+Fator Situação Consequência concreta\par
+Força Integridade financeira garantida no banco: O argumento "por que não a planilha" tem\par
+idempotência e histórico preservado. base técnica demonstrável.\par
+Força Testes automatizados de backend e interface Novas funções entram sem quebrar as\par
+aprovados na integração contínua. regras de negócio.\par
+Fraqueza Validação feita por pesquisa de conveniência, O peso de 30\% da validação tem\par
+sem entrevista nem piloto. evidência, mas rasa.\par
+Fraqueza Código concentrado em um integrante (47 de A ausência dele atrasa correções; exige\par
+51 commits). documentação e pareamento.\par
+Oportunidade Moradia compartilhada é comum entre Serve a qualquer ambiente que divide\par
+estudantes. contas e tarefas.\par
+Ameaça Hábito de resolver tudo conversando ou no A entrada precisa ser curta: criar a casa e\par
+WhatsApp, grátis e conhecido. convidar por código.\par
+Ameaça LGPD e exposição de dados pessoais e Política, exportação e anonimização já\par
+comprovantes. implementadas.\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-10-image-1.png}\caption{Imagem extraída da página 10 do PDF de origem.}\end{figure}
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Dimensão} & \textbf{Relação com o RepHouse} & \textbf{Impacto} \\ \hline
+Política & Políticas de moradia estudantil podem mudar o público; não há parceria com instituição. & Baixo no MVP: o produto não depende de programa público \\ \hline
+Econômica & Orçamento apertado dos estudantes limita a disposição a pagar. & Alto: define o preço e o modelo freemium por casa \\ \hline
+Social & Dividir casa exige confiança e regras claras; conflitos por dinheiro e tarefas. & Alto: é a dor central que o produto propõe reduzir \\ \hline
+Tecnológica & Uso principal no celular; dependência de navegador, rede e do serviço de e-mail (Brevo). & Médio: interface responsiva entregue; o e-mail depende de remetente verificado \\ \hline
+Ecológica & Menos papel, mas servidores consomem energia; sem medição de impacto líquido. & Baixo: escala pequena; não é objetivo do produto \\ \hline
+Legal & LGPD (Lei 13.709/2018) para nome, e-mail, foto e comprovantes. & Alto: base implementada (política, exportação, anonimização, limpeza automática); falta revisão jurídica \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{Conclusão} & \textbf{Ação} & \textbf{Responsável proposto} & \textbf{Situação} \\ \hline
+Faltava evidência de mercado & Aplicar a pesquisa no Google Forms & João Victor Florêncio & Concluída (15 respostas) \\ \hline
+Disposição a pagar desconhecida & Nova rodada com pergunta de preço e de quem decide a compra & João Victor Florêncio & Planejada para o 1º mês do roadmap \\ \hline
+A entrada precisa ser curta & Piloto de usabilidade: criar casa, entrar por código, concluir tarefa & Patrick José & Planejado para o 1º mês do roadmap \\ \hline
+LGPD bloqueava dados reais & Política de privacidade, exportação, anonimização e limpeza automática & Mateus Moura & Em andamento: implementada; revisão jurídica pendente \\ \hline
+\end{tabular}\end{center}
+\subsection{Análise PESTEL (fatores políticos, econômicos, sociais, tecnológicos, ecológicos e}
+legais)\par
+\par\medskip\noindent\textbf{Tabela 7 – Análise PESTEL do RepHouse}\par
+Dimensão Relação com o RepHouse Impacto\par
+Política Políticas de moradia estudantil podem mudar o Baixo no MVP: o produto não depende de\par
+público; não há parceria com instituição. programa público\par
+Econômica Orçamento apertado dos estudantes limita a Alto: define o preço e o modelo freemium\par
+disposição a pagar. por casa\par
+Social Dividir casa exige confiança e regras claras; Alto: é a dor central que o produto propõe\par
+conflitos por dinheiro e tarefas. reduzir\par
+Tecnológica Uso principal no celular; dependência de Médio: interface responsiva entregue; o\par
+navegador, rede e do serviço de e-mail (Brevo). e-mail depende de remetente verificado\par
+Ecológica Menos papel, mas servidores consomem Baixo: escala pequena; não é objetivo do\par
+energia; sem medição de impacto líquido. produto\par
+Legal LGPD (Lei 13.709/2018) para nome, e-mail, Alto: base implementada (política,\par
+foto e comprovantes. exportação, anonimização, limpeza\par
+automática); falta revisão jurídica\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Ações decorrentes das análises}
+\par\medskip\noindent\textbf{Tabela 8 – Ações decorrentes das análises}\par
+Conclusão Ação Responsável Situação\par
+proposto\par
+Faltava evidência de Aplicar a pesquisa no Google Forms João Victor Concluída (15\par
+mercado Florêncio respostas)\par
+Disposição a pagar Nova rodada com pergunta de preço e João Victor Planejada para o 1º mês\par
+desconhecida de quem decide a compra Florêncio do roadmap\par
+A entrada precisa ser Piloto de usabilidade: criar casa, entrar Patrick José Planejado para o 1º mês\par
+curta por código, concluir tarefa do roadmap\par
+LGPD bloqueava Política de privacidade, exportação, Mateus Moura Em andamento:\par
+dados reais anonimização e limpeza automática implementada; revisão\par
+jurídica pendente\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Viabilidade técnica e operacional}
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Frente} & \textbf{Base disponível} & \textbf{Lacuna e resposta} \\ \hline
+Técnica & Node.js 24, TypeScript, Express 5, PostgreSQL 18, React 19, Docker, Kubernetes local e integração contínua com verificação de segurança aprovada & Aplicação publicada no Render e funcionando \\ \hline
+Conhecimento & Código documentado, contrato OpenAPI, tipos gerados para o frontend & Conhecimento de backend e infraestrutura concentrado. Resposta: guia de preparação e revisão cruzada \\ \hline
+Operacional & Três perfis, convite por código, avisos internos, interface no celular, Modo simples & Treinamento e suporte não testados. Resposta: piloto e relato de erro pelo requestId \\ \hline
+Acessibilidade & Teclado, foco visível, contraste, movimento reduzido, temas claro e escuro & Sem teste registrado com leitor de tela \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Componente} & \textbf{Memória de cálculo} & \textbf{Valor} \\ \hline
+Desenvolvimento & 252 h (seção 6.2) × R\$ 25/h & R\$ 6.300,00 \\ \hline
+Manutenção e suporte & 2 h/mês × 12 meses × R\$ 25/h & R\$ 600,00 \\ \hline
+Treinamento inicial & 4 h × R\$ 25/h & R\$ 100,00 \\ \hline
+Equipamentos existentes & Rateio hipotético de R\$ 10/mês × 12 & R\$ 120,00 \\ \hline
+Energia e rede & Rateio hipotético de R\$ 10/mês × 12 & R\$ 120,00 \\ \hline
+Licenças e serviços & Assinatura do Claude: R\$ 110/mês × 2 meses (outubro e novembro); demais ferramentas e serviços gratuitos & R\$ 220,00 \\ \hline
+TCO & 6.300 + 600 + 100 + 120 + 120 + 220 & R\$ 7.460,00 \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Tabela 9 – Viabilidade técnica e operacional}\par
+Frente Base disponível Lacuna e resposta\par
+Técnica Node.js 24, TypeScript, Express 5, PostgreSQL Aplicação publicada no Render e\par
+18, React 19, Docker, Kubernetes local e funcionando\par
+integração contínua com verificação de\par
+segurança aprovada\par
+Conhecimento Código documentado, contrato OpenAPI, tipos Conhecimento de backend e\par
+gerados para o frontend infraestrutura concentrado. Resposta:\par
+guia de preparação e revisão cruzada\par
+Operacional Três perfis, convite por código, avisos internos, Treinamento e suporte não testados.\par
+interface no celular, Modo simples Resposta: piloto e relato de erro pelo\par
+requestId\par
+Acessibilidade Teclado, foco visível, contraste, movimento Sem teste registrado com leitor de tela\par
+reduzido, temas claro e escuro\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Viabilidade econômica: custo total de propriedade (TCO) e retorno sobre o}
+investimento (ROI)\par
+Horizonte: desenvolvimento mais 12 meses de operação. Todos os valores são\par
+simulação; a hora de esforço vale R\$ 25 como custo de oportunidade.\par
+\par\medskip\noindent\textbf{Tabela 10 – Custo total de propriedade (TCO) simulado}\par
+Componente Memória de cálculo Valor\par
+Desenvolvimento 252 h (seção 6.2) × R\$ 25/h R\$ 6.300,00\par
+Manutenção e suporte 2 h/mês × 12 meses × R\$ 25/h R\$ 600,00\par
+Treinamento inicial 4 h × R\$ 25/h R\$ 100,00\par
+Equipamentos existentes Rateio hipotético de R\$ 10/mês × 12 R\$ 120,00\par
+Energia e rede Rateio hipotético de R\$ 10/mês × 12 R\$ 120,00\par
+Licenças e serviços Assinatura do Claude: R\$ 110/mês × 2 meses (outubro e R\$ 220,00\par
+novembro); demais ferramentas e serviços gratuitos\par
+TCO 6.300 + 600 + 100 + 120 + 120 + 220 R\$ 7.460,00\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+As 252 h são as já registradas (seção 6.2); as horas de Adriano Mikhael, João Lucas e\par
+Lucas Soares ainda não foram registradas e não entram neste cálculo. O único desembolso real\par
+é a assinatura do Claude.\par
+Cenário A: economia de tempo (hipótese). Cinco repúblicas economizam 1 hora de\par
+administração por mês: 5 × 1 × 12 × R\$ 25 = R\$ 1.500,00.\par
+O equilíbrio exige cerca de 4,97 h poupadas por casa a cada mês, economia ainda não\par
+medida.\par
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-12-image-1.png}\caption{Imagem extraída da página 12 do PDF de origem.}\end{figure}
+
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{Cenário} & \textbf{Custo fixo mensal} & \textbf{Casas pagantes para empatar} & \textbf{Custo em 12 meses} \\ \hline
+Enxuto: equipe atual sem salário, só infraestrutura e serviços & R\$ 1.750 & cerca de 98 & R\$ 21.000 \\ \hline
+Empresa: 3 devs e produto contratados & R\$ 28.250 & cerca de 1.578 & R\$ 339.000 \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{Nível} & \textbf{Maceió: salário e fonte} & \textbf{Valor-hora} & \textbf{São Paulo: salário e fonte} & \textbf{Valor-hora} \\ \hline
+Sênior & R\$ 12.000, topo de engenheiro de software (Glassdoor) & R\$ 54,55 & R\$ 14.607, média nacional de sêniores (Código Fonte TV 2026) & R\$ 66,40 \\ \hline
+Pleno & R\$ 5.677, topo de programador (Indeed) & R\$ 25,80 & R\$ 7.429, média de desenvolvedor pleno (Indeed) & R\$ 33,77 \\ \hline
+Júnior & R\$ 3.210, média de programador júnior (Indeed) & R\$ 14,59 & R\$ 4.208, mediana de desenvolvedor júnior (Glassdoor) & R\$ 19,13 \\ \hline
+Estagiário & R\$ 1.125,69 por 30 h semanais (IFAL) & R\$ 8,66 & R\$ 2.300, programa de estágio da B3 (Vagas.com) & R\$ 17,69 \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{Integrante} & \textbf{Função} & \textbf{Nível} & \textbf{Maceió} & \textbf{São Paulo} \\ \hline
+Mateus De Miranda & Líder técnico & Sênior & R\$ 9.381,82 & R\$ 11.420,02 \\ \hline
+Adriano Mikhael & Gestor & Pleno & R\$ 4.438,38 & R\$ 5.808,13 \\ \hline
+Miquéias Barros & Ambiente & Pleno & R\$ 4.438,38 & R\$ 5.808,13 \\ \hline
+João Lucas & Dev front-end & Júnior & R\$ 2.509,64 & R\$ 3.289,89 \\ \hline
+Lucas Soares & Dev front-end & Júnior & R\$ 2.509,64 & R\$ 3.289,89 \\ \hline
+Gabriel Santana & Banco e testes & Júnior & R\$ 2.509,64 & R\$ 3.289,89 \\ \hline
+Erick Alves & Apresentações & Júnior & R\$ 2.509,64 & R\$ 3.289,89 \\ \hline
+Patrick José & Protótipos e UX & Estagiário & R\$ 1.489,37 & R\$ 3.043,08 \\ \hline
+João Victor & Pesquisa & Estagiário & R\$ 1.489,37 & R\$ 3.043,08 \\ \hline
+Total (1.548 h) &  &  & R\$ 31.275,88 & R\$ 42.282,00 \\ \hline
+\end{tabular}\end{center}
+Cenário B: assinatura. A R\$ 19,90 por casa ao mês, com 2 casas novas por mês, a\par
+receita em 12 meses é de R\$ 3.104,40 e o ROI seria de −58,39\%.\par
+Cenário C: o RepHouse como empresa. Com 2 desenvolvedores plenos, 1 júnior,\par
+produto/UX em meio período, infraestrutura na Amazon Web Services (AWS, cerca de R\$\par
+800), ferramentas, contabilidade e e-mail, o custo fixo seria de R\$ 28.250 por mês. Restam R\$\par
+17,91 por casa depois de impostos e taxas.\par
+\par\medskip\noindent\textbf{Tabela 11 – Casas pagantes necessárias para empatar}\par
+Cenário Custo fixo mensal Casas pagantes Custo em 12 meses\par
+para empatar\par
+Enxuto: equipe atual sem salário, só R\$ 1.750 cerca de 98 R\$ 21.000\par
+infraestrutura e serviços\par
+Empresa: 3 devs e produto contratados R\$ 28.250 cerca de 1.578 R\$ 339.000\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+Cenário D: custo de mercado da equipe (simulação). Estima quanto o trabalho\par
+custaria se os nove integrantes fossem contratados em meio período em outubro e novembro:\par
+43 dias úteis × 4 h = 172 h por pessoa. Não representa horas realmente trabalhadas nem\par
+valores pagos. Salários brutos consultados em 26/11/2026.\par
+\par\medskip\noindent\textbf{Tabela 12 – Salários de referência por nível (valor mensal e valor-hora)}\par
+Nível Maceió: salário e fonte Valor-hora São Paulo: salário e fonte Valor-hora\par
+Sênior R\$ 12.000, topo de engenheiro R\$ 54,55 R\$ 14.607, média nacional de R\$ 66,40\par
+de software (Glassdoor) sêniores (Código Fonte TV\par
+2026)\par
+Pleno R\$ 5.677, topo de programador R\$ 25,80 R\$ 7.429, média de R\$ 33,77\par
+(Indeed) desenvolvedor pleno (Indeed)\par
+Júnior R\$ 3.210, média de R\$ 14,59 R\$ 4.208, mediana de R\$ 19,13\par
+programador júnior (Indeed) desenvolvedor júnior\par
+(Glassdoor)\par
+Estagiário R\$ 1.125,69 por 30 h semanais R\$ 8,66 R\$ 2.300, programa de estágio R\$ 17,69\par
+(IFAL) da B3 (Vagas.com)\par
+\par\smallskip\noindent\footnotesize Fonte: Glassdoor, Indeed, Aprender21, IFAL e Vagas.com (consulta em 26/11/2026).\normalsize\par\medskip
+\par\medskip\noindent\textbf{Tabela 13 – Valor estimado de cada integrante a custo de mercado (172 h)}\par
+Integrante Função Nível Maceió São Paulo\par
+Mateus De Miranda Líder técnico Sênior R\$ 9.381,82 R\$ 11.420,02\par
+Adriano Mikhael Gestor Pleno R\$ 4.438,38 R\$ 5.808,13\par
+Miquéias Barros Ambiente Pleno R\$ 4.438,38 R\$ 5.808,13\par
+João Lucas Dev front-end Júnior R\$ 2.509,64 R\$ 3.289,89\par
+Lucas Soares Dev front-end Júnior R\$ 2.509,64 R\$ 3.289,89\par
+Gabriel Santana Banco e testes Júnior R\$ 2.509,64 R\$ 3.289,89\par
+Erick Alves Apresentações Júnior R\$ 2.509,64 R\$ 3.289,89\par
+Patrick José Protótipos e UX Estagiário R\$ 1.489,37 R\$ 3.043,08\par
+João Victor Pesquisa Estagiário R\$ 1.489,37 R\$ 3.043,08\par
+Total (1.548 h) R\$ 31.275,88 R\$ 42.282,00\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe com base na Tabela 12.\normalsize\par\medskip
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Indicador} & \textbf{Maceió} & \textbf{São Paulo} \\ \hline
+TCO de mercado (equipe + R\$ 940 de operação) & R\$ 32.215,88 & R\$ 43.222,00 \\ \hline
+ROI com 1 h poupada por casa ao mês (5 casas, 12 meses) & −95,34\% & −96,53\% \\ \hline
+Horas poupadas por casa ao mês para empatar & 21,5 & 28,8 \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Tabela 14 – TCO e ROI com custo de mercado da equipe}\par
+Indicador Maceió São Paulo\par
+TCO de mercado (equipe + R\$ 940 de operação) R\$ 32.215,88 R\$ 43.222,00\par
+ROI com 1 h poupada por casa ao mês (5 casas, 12 meses) −95,34\% −96,53\%\par
+Horas poupadas por casa ao mês para empatar 21,5 28,8\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe com base nas Tabelas 10 e 13.\normalsize\par\medskip
+Produzir em Maceió custaria cerca de 26\% menos que com salários de São Paulo. Em\par
+nenhuma das duas cidades a economia de tempo fecha a conta: a viabilidade depende da\par
+assinatura e da retenção medida no piloto.\par
+\subsection{Métrica principal (North Star) proposta}
+Casas ativas por semana: casas com pelo menos dois moradores que registraram ao\par
+menos uma tarefa ou despesa na semana. A métrica ainda não é medida no sistema. Decisão:\par
+viável com condições; continuar se o piloto mostrar casas ativas e a nova pesquisa indicar\par
+disposição a pagar.\par
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Incluído na AV2} & \textbf{Excluído} & \textbf{Evolução futura} \\ \hline
+Acesso por senha, link e Google; casa, despesas, pagamentos manuais, recorrências, tarefas, notificações, perfil, Modo simples, LGPD e administração MASTER & Pix, gateway, webhook bancário e qualquer movimentação real de dinheiro & Aprovação de pagamento pelo administrador \\ \hline
+Publicação no Render e demonstração local em Docker e Kubernetes, com registros no Kibana & Aplicativo nativo e notificação push do sistema operacional & Piloto com usuários reais \\ \hline
+Integração contínua com testes, contrato da API e verificação de segurança & Cobrança dos planos pagos (seção 2.3) & Divisão por valor ou porcentagem; planos pagos \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{ID} & \textbf{Requisito} & \textbf{Prioridade} & \textbf{Condição observável} & \textbf{Situação} \\ \hline
+RF-MVP-01 & Cadastro de conta & Alta & Conta criada como NORMAL; privilégio enviado no cadastro é ignorado & Concluído (CI aprovada) \\ \hline
+RF-MVP-02 & Login e logout & Alta & Login válido acessa /me; depois do logout o token antigo recebe 401 & Concluído (CI aprovada) \\ \hline
+RF-MVP-03 & Criar república & Alta & Casa e vínculo do criador gravados na mesma transação & Concluído (CI aprovada) \\ \hline
+RF-MVP-04 & Entrar por código & Alta & Código inválido não altera o vínculo atual & Concluído (CI aprovada) \\ \hline
+RF-MVP-05 & Listar moradores & Alta & Só membros da casa; inativos apenas para o administrador & Concluído (CI aprovada) \\ \hline
+RF-MVP-06 & Cadastrar despesa & Alta & Qualquer morador ativo cadastra; editar e excluir ficam com quem cadastrou ou com o administrador & Concluído (CI aprovada) \\ \hline
+RF-MVP-07 & Rateio igualitário & Alta & R\$ 100,00 entre 3 pessoas soma exatamente R\$ 100,00 & Concluído (CI aprovada) \\ \hline
+RF-MVP-08 & Registrar pagamento & Alta & Pagamento não passa do saldo; reenvio mantém o mesmo ID & Concluído (CI aprovada) \\ \hline
+RF-MVP-09 & Consultar financeiro & Alta & Histórico pessoal inclui casas anteriores & Concluído (CI aprovada) \\ \hline
+RF-MVP-10 & Tarefas compartilhadas & Alta & Duas pessoas assumindo ao mesmo tempo: uma vence, a outra recebe 409 & Concluído (CI aprovada) \\ \hline
+RF-MVP-11 & Painel da casa & Média & Totais calculados no banco incluem pagamentos parciais & Concluído (CI aprovada) \\ \hline
+\end{tabular}\end{center}
+\section{Escopo, Requisitos E Rastreabilidade}
+A AV2 avalia a versão 4.2.0, no commit eeed929. Dos 23 requisitos funcionais, 22\par
+estão concluídos por verificação automatizada e 1 está em andamento.\par
+\subsection{Fronteiras da entrega}
+\par\medskip\noindent\textbf{Tabela 15 – Fronteiras da entrega}\par
+Incluído na AV2 Excluído Evolução futura\par
+Acesso por senha, link e Google; casa, despesas, Pix, gateway, webhook Aprovação de pagamento\par
+pagamentos manuais, recorrências, tarefas, bancário e qualquer pelo administrador\par
+notificações, perfil, Modo simples, LGPD e movimentação real de\par
+administração MASTER dinheiro\par
+Publicação no Render e demonstração local em Aplicativo nativo e Piloto com usuários reais\par
+Docker e Kubernetes, com registros no Kibana notificação push do sistema\par
+operacional\par
+Integração contínua com testes, contrato da API e Cobrança dos planos pagos Divisão por valor ou\par
+verificação de segurança (seção 2.3) porcentagem; planos pagos\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Requisitos funcionais}
+RF-MVP são os requisitos do produto mínimo viável (MVP) e RF-AMP as ampliações\par
+do escopo.\par
+\par\medskip\noindent\textbf{Tabela 16 – Requisitos funcionais}\par
+ID Requisito Prioridade Condição observável Situação\par
+RF-MVP-01 Cadastro de conta Alta Conta criada como NORMAL; Concluído (CI\par
+privilégio enviado no cadastro é aprovada)\par
+ignorado\par
+RF-MVP-02 Login e logout Alta Login válido acessa /me; depois do Concluído (CI\par
+logout o token antigo recebe 401 aprovada)\par
+RF-MVP-03 Criar república Alta Casa e vínculo do criador gravados na Concluído (CI\par
+mesma transação aprovada)\par
+RF-MVP-04 Entrar por código Alta Código inválido não altera o vínculo Concluído (CI\par
+atual aprovada)\par
+RF-MVP-05 Listar moradores Alta Só membros da casa; inativos apenas Concluído (CI\par
+para o administrador aprovada)\par
+RF-MVP-06 Cadastrar despesa Alta Qualquer morador ativo cadastra; editar Concluído (CI\par
+e excluir ficam com quem cadastrou ou aprovada)\par
+com o administrador\par
+RF-MVP-07 Rateio igualitário Alta R\$ 100,00 entre 3 pessoas soma Concluído (CI\par
+exatamente R\$ 100,00 aprovada)\par
+RF-MVP-08 Registrar pagamento Alta Pagamento não passa do saldo; reenvio Concluído (CI\par
+mantém o mesmo ID aprovada)\par
+RF-MVP-09 Consultar financeiro Alta Histórico pessoal inclui casas anteriores Concluído (CI\par
+aprovada)\par
+RF-MVP-10 Tarefas Alta Duas pessoas assumindo ao mesmo Concluído (CI\par
+compartilhadas tempo: uma vence, a outra recebe 409 aprovada)\par
+RF-MVP-11 Painel da casa Média Totais calculados no banco incluem Concluído (CI\par
+pagamentos parciais aprovada)\par
+
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{ID} & \textbf{Requisito} & \textbf{Prioridade} & \textbf{Condição observável} & \textbf{Situação} \\ \hline
+RF-MVP-12 & Administração MASTER & Média & NORMAL e ADMIN recebem 403 nas rotas globais & Concluído (CI aprovada) \\ \hline
+RF-AMP-01 & Transferir administração & Média & O antigo administrador perde os poderes na operação seguinte & Concluído (CI aprovada) \\ \hline
+RF-AMP-02 & Excluir conta & Média & Conta com dívida é recusada; sem dívida, a conta é anonimizada e o token antigo recebe 401 & Concluído (CI aprovada) \\ \hline
+RF-AMP-03 & Cadastro e entrada por link & Alta & E-mail sem conta recebe link para criá-la; o link vale uma vez e por tempo limitado & Concluído (CI aprovada) \\ \hline
+RF-AMP-04 & Login com Google & Média & Assinatura, emissor, público e nonce verificados & Em andamento: testado com chaves de teste; falta o Client ID de produção \\ \hline
+RF-AMP-05 & Despesas recorrentes & Alta & Mês não gerado vira pendência, sem cobrança retroativa automática & Concluído (CI aprovada) \\ \hline
+RF-AMP-06 & Avisos de vencimento e resumo mensal & Alta & Um aviso na janela de 7 dias e outro no vencimento, sem duplicar & Concluído (CI aprovada) \\ \hline
+RF-AMP-07 & Notificações em tempo real & Média & O evento chega sem recarregar a página; rollback não deixa aviso órfão & Concluído (CI aprovada) \\ \hline
+RF-AMP-08 & Perfil e foto & Média & Foto vira WebP 512 × 512 sem metadados; outra casa recebe 404 & Concluído (CI aprovada) \\ \hline
+RF-AMP-09 & Criação sem duplicidade & Alta & Mesma chave e mesmo conteúdo: 201 sem nova linha; conteúdo diferente: 409 & Concluído (CI aprovada) \\ \hline
+RF-AMP-10 & Modo simples & Média & Visão só com o essencial e ações grandes; a escolha fica salva no aparelho & Concluído (CI aprovada) \\ \hline
+RF-AMP-11 & Direitos do titular (LGPD) & Alta & Exportação traz só os dados do próprio titular; exclusão anonimiza e mantém o histórico da casa; links vencidos são apagados & Concluído (CI aprovada) \\ \hline
+\end{tabular}\end{center}
+ID Requisito Prioridade Condição observável Situação\par
+RF-MVP-12 Administração Média NORMAL e ADMIN recebem 403 nas Concluído (CI\par
+MASTER rotas globais aprovada)\par
+RF-AMP-01 Transferir Média O antigo administrador perde os Concluído (CI\par
+administração poderes na operação seguinte aprovada)\par
+RF-AMP-02 Excluir conta Média Conta com dívida é recusada; sem Concluído (CI\par
+dívida, a conta é anonimizada e o token aprovada)\par
+antigo recebe 401\par
+RF-AMP-03 Cadastro e entrada Alta E-mail sem conta recebe link para Concluído (CI\par
+por link criá-la; o link vale uma vez e por tempo aprovada)\par
+limitado\par
+RF-AMP-04 Login com Google Média Assinatura, emissor, público e nonce Em andamento:\par
+verificados testado com\par
+chaves de teste;\par
+falta o Client ID\par
+de produção\par
+RF-AMP-05 Despesas recorrentes Alta Mês não gerado vira pendência, sem Concluído (CI\par
+cobrança retroativa automática aprovada)\par
+RF-AMP-06 Avisos de Alta Um aviso na janela de 7 dias e outro no Concluído (CI\par
+vencimento e resumo vencimento, sem duplicar aprovada)\par
+mensal\par
+RF-AMP-07 Notificações em Média O evento chega sem recarregar a Concluído (CI\par
+tempo real página; rollback não deixa aviso órfão aprovada)\par
+RF-AMP-08 Perfil e foto Média Foto vira WebP 512 × 512 sem Concluído (CI\par
+metadados; outra casa recebe 404 aprovada)\par
+RF-AMP-09 Criação sem Alta Mesma chave e mesmo conteúdo: 201 Concluído (CI\par
+duplicidade sem nova linha; conteúdo diferente: aprovada)\par
+409\par
+RF-AMP-10 Modo simples Média Visão só com o essencial e ações Concluído (CI\par
+grandes; a escolha fica salva no aprovada)\par
+aparelho\par
+RF-AMP-11 Direitos do titular Alta Exportação traz só os dados do próprio Concluído (CI\par
+(LGPD) titular; exclusão anonimiza e mantém o aprovada)\par
+histórico da casa; links vencidos são\par
+apagados\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Requisitos não funcionais}
+
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{ID} & \textbf{Condição observável e meta} & \textbf{Verificação} & \textbf{Situação} \\ \hline
+RNF-01 Segurança & Sem sessão: 401; perfil insuficiente: 403 ou 404; nenhuma leitura de outra casa & Testes HTTP com PostgreSQL real & Concluído (CI aprovada) \\ \hline
+RNF-02 Integridade & Falha não deixa gravação parcial; a soma dos rateios fecha; pagamento não passa do saldo & Testes ACID (atomicidade, consistência, isolamento e durabilidade) e restrições SQL (Structured Query Language) & Concluído (CI aprovada) \\ \hline
+RNF-03 Contrato & OpenAPI e tipos sem diferença; erro sempre com error.code & Comparação do contrato na CI & Concluído (CI aprovada) \\ \hline
+RNF-04 Operação & Readiness responde 503 em menos de 2 s sem banco; dados persistem após recriar o Pod & Ensaio no Kubernetes local & Concluído no ensaio de 22/11, anterior à troca de imagem de 24/11; a restauração foi repetida em 25/11 \\ \hline
+RNF-05 Privacidade & Registros sem corpo, senha, token ou dado pessoal; requestId presente; direitos do titular atendidos & Teste de log, busca no Kibana e testes de privacidade & Concluído (CI aprovada) \\ \hline
+RNF-06 Desempenho & 50 usuários simultâneos: p95 de leitura abaixo de 750 ms e de escrita abaixo de 1.500 ms, menos de 1\% de falhas & Teste de carga local & Em andamento: meta atingida sem anexos em 17/10; com anexos houve 145 respostas 429; não repetido na 4.2.0 \\ \hline
+RNF-07 Usabilidade & 3 pessoas criam casa, entram e concluem uma tarefa em até 5 minutos sem ajuda & Piloto com registro & Planejado para o 1º mês do roadmap; houve testes informais (seção 7) \\ \hline
+RNF-08 Reprodutibilidade & Instalação pelo lockfile; migrações do zero em banco dedicado; regressão sem testes ignorados & CI & Concluído (CI aprovada) \\ \hline
+RNF-09 Segurança da cadeia & Nenhum segredo real no Git; nenhuma vulnerabilidade HIGH ou CRITICAL com correção disponível nas dependências e imagens & Gitleaks, Semgrep e Trivy na CI & Concluído (CI aprovada); vulnerabilidades sem correção publicada são registradas, não bloqueiam \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Tabela 17 – Requisitos não funcionais}\par
+ID Condição observável e meta Verificação Situação\par
+RNF-01 Segurança Sem sessão: 401; perfil insuficiente: 403 Testes HTTP com Concluído (CI aprovada)\par
+ou 404; nenhuma leitura de outra casa PostgreSQL real\par
+RNF-02 Integridade Falha não deixa gravação parcial; a soma Testes ACID Concluído (CI aprovada)\par
+dos rateios fecha; pagamento não passa do (atomicidade,\par
+saldo consistência,\par
+isolamento e\par
+durabilidade) e\par
+restrições SQL\par
+(Structured Query\par
+Language)\par
+RNF-03 Contrato OpenAPI e tipos sem diferença; erro Comparação do Concluído (CI aprovada)\par
+sempre com error.code contrato na CI\par
+RNF-04 Operação Readiness responde 503 em menos de 2 s Ensaio no Concluído no ensaio de\par
+sem banco; dados persistem após recriar o Kubernetes local 22/11, anterior à troca de\par
+Pod imagem de 24/11; a\par
+restauração foi repetida\par
+em 25/11\par
+RNF-05 Privacidade Registros sem corpo, senha, token ou dado Teste de log, busca Concluído (CI aprovada)\par
+pessoal; requestId presente; direitos do no Kibana e testes\par
+titular atendidos de privacidade\par
+RNF-06 50 usuários simultâneos: p95 de leitura Teste de carga local Em andamento: meta\par
+Desempenho abaixo de 750 ms e de escrita abaixo de atingida sem anexos em\par
+\subsection{ms, menos de 1\% de falhas 17/10; com anexos houve}
+145 respostas 429; não\par
+repetido na 4.2.0\par
+RNF-07 Usabilidade 3 pessoas criam casa, entram e concluem Piloto com registro Planejado para o 1º mês\par
+uma tarefa em até 5 minutos sem ajuda do roadmap; houve testes\par
+informais (seção 7)\par
+RNF-08 Instalação pelo lockfile; migrações do CI Concluído (CI aprovada)\par
+Reprodutibilidade zero em banco dedicado; regressão sem\par
+testes ignorados\par
+RNF-09 Segurança Nenhum segredo real no Git; nenhuma Gitleaks, Semgrep e Concluído (CI aprovada);\par
+da cadeia vulnerabilidade HIGH ou CRITICAL com Trivy na CI vulnerabilidades sem\par
+correção disponível nas dependências e correção publicada são\par
+imagens registradas, não bloqueiam\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Estrutura Analítica do Projeto (EAP)}
+A EAP (Figura 2) divide o produto em cinco entregas. Backend, interface e plataforma\par
+estão concluídos, incluindo a publicação no Render (pacote 4.5).\par
+
+\par\medskip\noindent\textbf{Figura 2 – EAP do RepHouse com o estado atual}\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Telas do produto}
+As capturas mostram as principais telas da versão 4.2.0 numa república fictícia.\par
+Nenhum dado real aparece.\par
+\par\medskip\noindent\textbf{Figura 3 – Login e criação de conta (RF-MVP-01/02, RF-AMP-03)}\par
+\par\smallskip\noindent\footnotesize Fonte: Captura de tela do RepHouse 4.2.0, com dados fictícios.\normalsize\par\medskip
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-18-image-1.png}\caption{Imagem extraída da página 18 do PDF de origem.}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-18-image-2.png}\caption{Imagem extraída da página 18 do PDF de origem.}\end{figure}
+
+\par\medskip\noindent\textbf{Figura 4 – Visão geral da casa (RF-MVP-11)}\par
+\par\smallskip\noindent\footnotesize Fonte: Captura de tela do RepHouse 4.2.0, com dados fictícios.\normalsize\par\medskip
+\par\medskip\noindent\textbf{Figura 5 – Despesas com vencimento e parte de cada morador (RF-MVP-06/07)}\par
+\par\smallskip\noindent\footnotesize Fonte: Captura de tela do RepHouse 4.2.0, com dados fictícios.\normalsize\par\medskip
+\par\medskip\noindent\textbf{Figura 6 – Tarefas com responsável e prazo (RF-MVP-10)}\par
+\par\smallskip\noindent\footnotesize Fonte: Captura de tela do RepHouse 4.2.0, com dados fictícios.\normalsize\par\medskip
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-19-image-1.png}\caption{Imagem extraída da página 19 do PDF de origem.}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-19-image-2.png}\caption{Imagem extraída da página 19 do PDF de origem.}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-19-image-3.png}\caption{Imagem extraída da página 19 do PDF de origem.}\end{figure}
+
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{Requisito} & \textbf{Código} & \textbf{Testes (CI de 26/11/2026)} & \textbf{Situação} \\ \hline
+RF-MVP-01/02, RF-AMP-03 & codigo/modulos/autenticacao/ & request-identidade, request-email, acesso.spec & Concluído \\ \hline
+RF-AMP-04 & codigo/modulos/autenticacao/ (Google) & google.test, request-google & Em andamento \\ \hline
+RF-MVP-03/04/05, RF-AMP-01 & codigo/modulos/republicas/ & jornadas-integracao, republica-cadastro.spec & Concluído \\ \hline
+RF-MVP-06 a 09, RF-AMP-05/06 & codigo/modulos/financeiro/ & request-financeiro, request-recorrencias, rateio, acid & Concluído \\ \hline
+RF-MVP-10 & codigo/modulos/tarefas/ & jornadas.spec, tarefas-selecao.spec & Concluído \\ \hline
+RF-MVP-11/12 & painel/, administracao/ & jornadas-integracao, painel.spec & Concluído \\ \hline
+RF-AMP-07 & codigo/modulos/notificacoes/ & request-notificacoes-gerais, notificacoes.spec & Concluído \\ \hline
+RF-AMP-02/08 & codigo/modulos/perfil/ & request-perfil, perfil-foto.spec & Concluído \\ \hline
+RF-AMP-09 & codigo/compartilhado/ & request-idempotencia, idempotencia-criacoes.spec & Concluído \\ \hline
+RF-AMP-10 & interface/codigo/novo/ & redesign.spec & Concluído \\ \hline
+RF-AMP-11 & rotas de privacidade e migração & request-privacidade, permissoes-db, privacidade.spec & Concluído \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Figura 7 – Modo simples e lista de despesas no celular (RF-AMP-10)}\par
+\par\smallskip\noindent\footnotesize Fonte: Captura de tela do RepHouse 4.2.0, com dados fictícios.\normalsize\par\medskip
+\subsection{Matriz de rastreabilidade}
+\par\medskip\noindent\textbf{Tabela 18 – Matriz de rastreabilidade}\par
+Requisito Código Testes (CI de 26/11/2026) Situação\par
+RF-MVP-01/02, codigo/modulos/autenticacao/ request-identidade, Concluído\par
+RF-AMP-03 request-email, acesso.spec\par
+RF-AMP-04 codigo/modulos/autenticacao/ google.test, request-google Em andamento\par
+(Google)\par
+RF-MVP-03/04/05, codigo/modulos/republicas/ jornadas-integracao, Concluído\par
+RF-AMP-01 republica-cadastro.spec\par
+RF-MVP-06 a 09, codigo/modulos/financeiro/ request-financeiro, Concluído\par
+RF-AMP-05/06 request-recorrencias, rateio, acid\par
+RF-MVP-10 codigo/modulos/tarefas/ jornadas.spec, Concluído\par
+tarefas-selecao.spec\par
+RF-MVP-11/12 painel/, administracao/ jornadas-integracao, painel.spec Concluído\par
+RF-AMP-07 codigo/modulos/notificacoes/ request-notificacoes-gerais, Concluído\par
+notificacoes.spec\par
+RF-AMP-02/08 codigo/modulos/perfil/ request-perfil, perfil-foto.spec Concluído\par
+RF-AMP-09 codigo/compartilhado/ request-idempotencia, Concluído\par
+idempotencia-criacoes.spec\par
+RF-AMP-10 interface/codigo/novo/ redesign.spec Concluído\par
+RF-AMP-11 rotas de privacidade e migração request-privacidade, Concluído\par
+permissoes-db, privacidade.spec\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-20-image-1.png}\caption{Imagem extraída da página 20 do PDF de origem.}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-20-image-2.png}\caption{Imagem extraída da página 20 do PDF de origem.}\end{figure}
+
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{Data} & \textbf{Mudança} & \textbf{Motivo} & \textbf{Impacto em prazo, custo e qualidade} & \textbf{Decisão} \\ \hline
+26/11/2026 & Adequação à LGPD (RF-AMP-11) & Uso com dados reais exige política, exportação e anonimização & Novo requisito e testes de privacidade na mesma semana; sem custo; revisão jurídica pendente & Aprovada e implementada \\ \hline
+26/11/2026 & Cadastro pelo link enviado ao e-mail e escolha da república depois do cadastro & Menos passos na entrada; e-mail confirmado desde o início & Mudou a entrada e os testes de acesso; sem custo & Aprovada e implementada \\ \hline
+26/11/2026 & E-mail pelo Brevo, alternativa ao Resend & Segundo provedor para os e-mails de acesso; um provedor ativo por vez & Plano gratuito, sem custo; reduz a dependência de um só fornecedor & Aprovada e implementada \\ \hline
+24/11/2026 & Modo simples (RF-AMP-10), sugestão do professor & Público com pouca familiaridade com tecnologia & Novo requisito e testes de interface; sem custo & Aprovada e implementada \\ \hline
+24/11/2026 & Qualquer morador cadastra contas (antes, só o administrador) & Na casa real, quem paga a conta é quem a registra & Mudou as permissões e os testes do financeiro & Aprovada e implementada \\ \hline
+Nov/2026 & Login com Google (RF-AMP-04) & Reduzir atrito no cadastro & Depende do Client ID de produção; conclusão adiada para o 1º mês do roadmap & Aprovada; em andamento \\ \hline
+Nov/2026 & Tarefas: de "o administrador atribui" para "qualquer morador cria e assume" & A rotina real não depende só do administrador & Mudou as regras e os testes de tarefas & Aprovada e implementada \\ \hline
+Out/2026 & Integração com Pix & Priorizar as funções da casa & Evitou integração bancária e custo de gateway no prazo da AV2 & Adiada; o pagamento segue manual \\ \hline
+\end{tabular}\end{center}
+\subsection{Jornada central: o morador assume e conclui uma tarefa}
+(cid:127) Necessidade: saber o que precisa ser feito em casa e mostrar aos outros que fez.\par
+(cid:127) Requisito: RF-MVP-10, com controle de acesso (RNF-01) e criação sem\par
+duplicidade (RF-AMP-09).\par
+(cid:127) Implementação: codigo/modulos/tarefas/, com POST\par
+/api/tarefas e /assumir.\par
+(cid:127) Verificação: duas pessoas assumindo ao mesmo tempo geram uma vitória e um\par
+erro 409.\par
+(cid:127) Situação: concluído por verificação automatizada; o piloto (RNF-07) ainda não\par
+aconteceu.\par
+\subsection{Mudanças de escopo}
+Quem propõe registra o motivo; o desenvolvedor estima o esforço; o grupo aprova,\par
+adia ou rejeita.\par
+\par\medskip\noindent\textbf{Tabela 19 – Principais mudanças de escopo registradas}\par
+Data Mudança Motivo Impacto em prazo, custo e Decisão\par
+qualidade\par
+26/11/2026 Adequação à LGPD Uso com dados reais Novo requisito e testes de Aprovada e\par
+(RF-AMP-11) exige política, privacidade na mesma implementada\par
+exportação e semana; sem custo; revisão\par
+anonimização jurídica pendente\par
+26/11/2026 Cadastro pelo link Menos passos na Mudou a entrada e os testes Aprovada e\par
+enviado ao e-mail e entrada; e-mail de acesso; sem custo implementada\par
+escolha da república confirmado desde o\par
+depois do cadastro início\par
+26/11/2026 E-mail pelo Brevo, Segundo provedor Plano gratuito, sem custo; Aprovada e\par
+alternativa ao Resend para os e-mails de reduz a dependência de um implementada\par
+acesso; um provedor só fornecedor\par
+ativo por vez\par
+24/11/2026 Modo simples Público com pouca Novo requisito e testes de Aprovada e\par
+(RF-AMP-10), sugestão familiaridade com interface; sem custo implementada\par
+do professor tecnologia\par
+24/11/2026 Qualquer morador Na casa real, quem Mudou as permissões e os Aprovada e\par
+cadastra contas (antes, só paga a conta é quem a testes do financeiro implementada\par
+o administrador) registra\par
+Nov/2026 Login com Google Reduzir atrito no Depende do Client ID de Aprovada; em\par
+(RF-AMP-04) cadastro produção; conclusão adiada andamento\par
+para o 1º mês do roadmap\par
+Nov/2026 Tarefas: de "o A rotina real não Mudou as regras e os testes Aprovada e\par
+administrador atribui" depende só do de tarefas implementada\par
+para "qualquer morador administrador\par
+cria e assume"\par
+Out/2026 Integração com Pix Priorizar as funções da Evitou integração bancária e Adiada; o\par
+casa custo de gateway no prazo da pagamento\par
+AV2 segue manual\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+\begin{center}\small\begin{tabular}{|p{2.0cm}|p{2.0cm}|p{2.0cm}|p{2.0cm}|p{2.0cm}|p{2.0cm}|p{2.0cm}|}\hline
+\textbf{ID} & \textbf{Demanda} & \textbf{Requisito} & \textbf{Responsável} & \textbf{Período} & \textbf{Critério de conclusão} & \textbf{Situação} \\ \hline
+D01 & Modelagem inicial dos dados & RNF-02 & Gabriel Santana & Set/2026 & Modelo entregue ao grupo & Concluído \\ \hline
+D02 & Migrar do Django para Node.js e PostgreSQL & RNF-02, RNF-08 & Mateus & Out/2026 & Backend novo com testes verdes & Concluído \\ \hline
+D03 & Revisar e integrar o PR \#1 (homologação com CI) & RNF-03, RNF-08 & Mateus & Out/2026 & CI aprovada & Concluído: merge em 29/10 \\ \hline
+D04 & Integrar acesso, moradores e tarefas na interface & RF-MVP-01/0 2/05/10 & Mateus & Nov/2026 & Jornada no navegador com a API real & Concluído \\ \hline
+D05 & Protótipos de interface & RNF-07 & Patrick José & Set/2026 & Telas no Figma revisadas pelo grupo & Concluído \\ \hline
+D06 & Demonstração em Kubernetes com Kibana & RNF-04/05 & Mateus & 20 a 22/11/2026 & Busca por requestId no Kibana & Concluído em 22/11 \\ \hline
+D07 & Pesquisa com usuários & Pilar 1 & João Victor Florêncio & 22 e 23/11/2026 & Respostas consolidadas & Concluído: 15 respostas \\ \hline
+D08 & Scripts de preparação do ambiente & RNF-08 & Miquéias Barros & 24/11/2026 & Scripts sobem o ambiente & Concluído \\ \hline
+D09 & Redesign, Modo simples e morador cadastra contas & RF-AMP-10, RF-MVP-06 & Mateus & 24 e 25/11/2026 & Testes de interface verdes & Concluído \\ \hline
+D10 & Brevo, cadastro por link, Google e LGPD & RF-AMP-03/0 4/11 & Mateus & 26/11/2026 & CI verde & Concluído, exceto o Client ID do Google \\ \hline
+D11 & Apresentações e documentação das entregas parciais & Todos & Erick Alves & Set a nov/2026 & Entregas feitas nas datas & Concluído \\ \hline
+\end{tabular}\end{center}
+\section{Processo, Demandas E Versionamento}
+A equipe trabalhou em entregas incrementais por versão (2.0.1, 2.1.0, 2.2 e 4.2.0), com\par
+um Kanban proposto em outubro.\par
+\subsection{Modelo de trabalho}
+Modelo adotado: Kanban adaptado, com entregas por versão, porque os requisitos\par
+mudaram ao longo do semestre, a disponibilidade dos integrantes é desigual e o prazo\par
+acadêmico tem marcos fixos. Colunas: "A fazer", "Pronto para iniciar", "Em\par
+desenvolvimento", "Em revisão", "Em teste" e "Concluído".\par
+\subsection{Gestão de demandas (reconstrução retrospectiva)}
+O quadro de tarefas não foi registrado na ferramenta; a Tabela 20 foi reconstruída a\par
+partir dos commits e das conversas.\par
+\par\medskip\noindent\textbf{Tabela 20 – Demandas do projeto (reconstrução retrospectiva)}\par
+ID Demanda Requisito Responsável Período Critério de Situação\par
+conclusão\par
+D01 Modelagem inicial dos RNF-02 Gabriel Santana Set/2026 Modelo entregue Concluído\par
+dados ao grupo\par
+D02 Migrar do Django para RNF-02, Mateus Out/2026 Backend novo com Concluído\par
+Node.js e PostgreSQL RNF-08 testes verdes\par
+D03 Revisar e integrar o PR \#1 RNF-03, Mateus Out/2026 CI aprovada Concluído:\par
+(homologação com CI) RNF-08 merge em\par
+29/10\par
+D04 Integrar acesso, RF-MVP-01/0 Mateus Nov/2026 Jornada no Concluído\par
+moradores e tarefas na 2/05/10 navegador com a\par
+interface API real\par
+D05 Protótipos de interface RNF-07 Patrick José Set/2026 Telas no Figma Concluído\par
+revisadas pelo\par
+grupo\par
+D06 Demonstração em RNF-04/05 Mateus 20 a Busca por Concluído em\par
+Kubernetes com Kibana 22/11/2026 requestId no 22/11\par
+Kibana\par
+D07 Pesquisa com usuários Pilar 1 João Victor 22 e Respostas Concluído: 15\par
+Florêncio 23/11/2026 consolidadas respostas\par
+D08 Scripts de preparação do RNF-08 Miquéias 24/11/2026 Scripts sobem o Concluído\par
+ambiente Barros ambiente\par
+D09 Redesign, Modo simples e RF-AMP-10, Mateus 24 e Testes de interface Concluído\par
+morador cadastra contas RF-MVP-06 25/11/2026 verdes\par
+D10 Brevo, cadastro por link, RF-AMP-03/0 Mateus 26/11/2026 CI verde Concluído,\par
+Google e LGPD 4/11 exceto o Client\par
+ID do Google\par
+D11 Apresentações e Todos Erick Alves Set a Entregas feitas nas Concluído\par
+documentação das nov/2026 datas\par
+entregas parciais\par
+
+\begin{center}\small\begin{tabular}{|p{2.0cm}|p{2.0cm}|p{2.0cm}|p{2.0cm}|p{2.0cm}|p{2.0cm}|p{2.0cm}|}\hline
+\textbf{ID} & \textbf{Demanda} & \textbf{Requisito} & \textbf{Responsável} & \textbf{Período} & \textbf{Critério de conclusão} & \textbf{Situação} \\ \hline
+D12 & Documentação final da AV2 & Todos & Mateus, com revisão do grupo & 23 a 27/11/2026 & PDF único entregue & Em andamento \\ \hline
+D13 & Piloto com usuários & RNF-07 & Patrick José e João Victor Florêncio & 1º mês do roadmap & Tempos, erros e opiniões registrados & Planejado \\ \hline
+D14 & Publicação no Render & Pilar 4 & Mateus & Nov/2026 & Site público com HTTPS & Concluído \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{7.0cm}|p{7.0cm}|}\hline
+\textbf{Padrão} & \textbf{Como é mantido} \\ \hline
+Código & TypeScript estrito; camadas rotas → serviços → repositórios; ESLint na interface \\ \hline
+Contrato & OpenAPI gerado do código; tipos do frontend regenerados por comando e conferidos na CI \\ \hline
+Banco & Toda mudança por nova migração, nunca editando uma já aplicada \\ \hline
+Testes & Testes de requisição com HTTP e PostgreSQL reais, sem simular banco nem regra de negócio \\ \hline
+Documentação & Um guia por funcionalidade em documentacao/ e evidências datadas \\ \hline
+\end{tabular}\end{center}
+ID Demanda Requisito Responsável Período Critério de Situação\par
+conclusão\par
+D12 Documentação final da Todos Mateus, com 23 a PDF único Em andamento\par
+AV2 revisão do 27/11/2026 entregue\par
+grupo\par
+D13 Piloto com usuários RNF-07 Patrick José e 1º mês do Tempos, erros e Planejado\par
+João Victor roadmap opiniões\par
+Florêncio registrados\par
+D14 Publicação no Render Pilar 4 Mateus Nov/2026 Site público com Concluído\par
+HTTPS\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Padrões e reutilização}
+\par\medskip\noindent\textbf{Tabela 21 – Padrões de código e documentação}\par
+Padrão Como é mantido\par
+Código TypeScript estrito; camadas rotas → serviços → repositórios; ESLint na interface\par
+Contrato OpenAPI gerado do código; tipos do frontend regenerados por comando e conferidos\par
+na CI\par
+Banco Toda mudança por nova migração, nunca editando uma já aplicada\par
+Testes Testes de requisição com HTTP e PostgreSQL reais, sem simular banco nem regra de\par
+negócio\par
+Documentação Um guia por funcionalidade em documentacao/ e evidências datadas\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{Camada} & \textbf{Adotado} & \textbf{Alternativa considerada} & \textbf{Justificativa} \\ \hline
+Linguagem & TypeScript 6 no backend e na interface & Python (protótipo Django inicial) & Uma linguagem nas duas pontas; tipos do contrato compartilhados com a interface \\ \hline
+Backend & Node.js 24 e Express 5 & Django & Controle explícito de transações e middlewares \\ \hline
+Frontend & React 19, Vite 8 e Tailwind 4 & Templates do Django & Interface responsiva de página única, desenvolvida em paralelo ao backend \\ \hline
+Componentes & Base UI e shadcn/ui (variantes Base UI), Lucide, Motion & Componentes feitos à mão & Teclado, foco e leitor de tela já resolvidos; cores pelos tokens da marca \\ \hline
+Banco & PostgreSQL 18 e Prisma 7 & SQLite (protótipo) & Transações serializáveis, constraints, triggers e numeric para dinheiro \\ \hline
+Validação & Zod 4 & Validação manual & Um esquema por entrada, com a mesma regra no OpenAPI \\ \hline
+Senhas e sessão & Argon2id e JWT (JSON Web Token) de 1 hora & bcrypt; sessão no servidor & Argon2id resiste melhor a força bruta; o JWT tem versão e pode ser revogado no logout \\ \hline
+E-mail & Brevo (plano gratuito), com Resend como alternativa & Servidor SMTP (protocolo de envio de e-mail) próprio & Nenhum servidor de e-mail para manter; um provedor ativo por vez, trocado por configuração \\ \hline
+Login social & Google Identity Services & Outros provedores & O público já usa conta Google; o login por senha continua disponível \\ \hline
+Tempo real & SSE (Server-Sent Events, eventos enviados pelo servidor) com LISTEN/NOTIFY do PostgreSQL & WebSocket; consulta periódica & O fluxo vai só do servidor para o navegador, sem servidor de mensagens extra \\ \hline
+Estilo & Monólito modular em camadas & Microsserviços & Equipe pequena e uma transação para pagamento e comprovante; nenhuma medição justifica dividir \\ \hline
+Execução & Docker Compose; Kubernetes local na demonstração; publicação no Render & Nuvem paga desde o início & Custo zero e ambiente reproduzível até a validação \\ \hline
+Observabilidade & Filebeat, Elasticsearch e Kibana 9 & Só registros no terminal & Pedido da matéria de DevOps; permite achar uma requisição pelo requestId \\ \hline
+\end{tabular}\end{center}
+\section{Arquitetura, Infraestrutura E Entrega}
+O RepHouse é um monólito modular: interface React, API Node.js e PostgreSQL.\par
+Roda localmente em Docker Compose e foi demonstrado em Kubernetes, com registros no\par
+Kibana. A aplicação está publicada no Render, em https://rephouse.onrender.com.\par
+\subsection{Stack: escolha, alternativa e justificativa}
+\par\medskip\noindent\textbf{Tabela 22 – Tecnologias adotadas, alternativas e justificativas}\par
+Camada Adotado Alternativa Justificativa\par
+considerada\par
+Linguagem TypeScript 6 no backend e Python (protótipo Uma linguagem nas duas pontas; tipos do\par
+na interface Django inicial) contrato compartilhados com a interface\par
+Backend Node.js 24 e Express 5 Django Controle explícito de transações e middlewares\par
+Frontend React 19, Vite 8 e Tailwind Templates do Django Interface responsiva de página única,\par
+4 desenvolvida em paralelo ao backend\par
+Componentes Base UI e shadcn/ui Componentes feitos à Teclado, foco e leitor de tela já resolvidos;\par
+(variantes Base UI), Lucide, mão cores pelos tokens da marca\par
+Motion\par
+Banco PostgreSQL 18 e Prisma 7 SQLite (protótipo) Transações serializáveis, constraints, triggers e\par
+numeric para dinheiro\par
+Validação Zod 4 Validação manual Um esquema por entrada, com a mesma regra\par
+no OpenAPI\par
+Senhas e sessão Argon2id e JWT (JSON bcrypt; sessão no Argon2id resiste melhor a força bruta; o JWT\par
+Web Token) de 1 hora servidor tem versão e pode ser revogado no logout\par
+E-mail Brevo (plano gratuito), com Servidor SMTP Nenhum servidor de e-mail para manter; um\par
+Resend como alternativa (protocolo de envio de provedor ativo por vez, trocado por\par
+e-mail) próprio configuração\par
+Login social Google Identity Services Outros provedores O público já usa conta Google; o login por\par
+senha continua disponível\par
+Tempo real SSE (Server-Sent Events, WebSocket; consulta O fluxo vai só do servidor para o navegador,\par
+eventos enviados pelo periódica sem servidor de mensagens extra\par
+servidor) com\par
+LISTEN/NOTIFY do\par
+PostgreSQL\par
+Estilo Monólito modular em Microsserviços Equipe pequena e uma transação para\par
+camadas pagamento e comprovante; nenhuma medição\par
+justifica dividir\par
+Execução Docker Compose; Nuvem paga desde o Custo zero e ambiente reproduzível até a\par
+Kubernetes local na início validação\par
+demonstração; publicação\par
+no Render\par
+Observabilidade Filebeat, Elasticsearch e Só registros no Pedido da matéria de DevOps; permite achar\par
+Kibana 9 terminal uma requisição pelo requestId\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Diagrama arquitetural}
+
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{Componente} & \textbf{Tipo} & \textbf{Responsabilidade} & \textbf{Situação} \\ \hline
+Interface React & Implantação & Telas, chamadas tipadas, uma conexão SSE por aba & Implementado \\ \hline
+Proxy Vite ou Nginx & Implantação & Servir a interface e traduzir /api para /api/front/v1, sem buffer no SSE & Implementado \\ \hline
+Rotas e controllers & Negócio & Receber HTTP, validar com Zod, padronizar erros & Implementado \\ \hline
+Serviços de domínio & Negócio & Autorização por casa, rateio, idempotência, regras de tarefas e recorrências & Implementado \\ \hline
+Repositórios (Prisma) & Negócio & Consultas parametrizadas dentro da transação do caso de uso & Implementado \\ \hline
+Agendadores & Negócio & Gerar recorrências e avisos de vencimento a cada minuto; limpeza da LGPD a cada 6 horas & Implementado \\ \hline
+PostgreSQL 18 & Implantação & Dados, fotos e comprovantes; constraints, triggers e funções de anonimização & Implementado \\ \hline
+Brevo ou Resend & Serviço externo & Enviar o link de cadastro e de entrada & Implementado \\ \hline
+Google Identity & Serviço externo & Validar a identidade Google & Implementado; falta o Client ID de produção \\ \hline
+Filebeat, Elasticsearch e Kibana & Implantação & Coletar e pesquisar os registros da API & Implementado na demonstração local \\ \hline
+Hospedagem pública & Implantação & Atender usuários reais por HTTPS & Implementado no Render \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Figura 8 – Arquitetura da versão 4.2.0}\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Componentes e responsabilidades}
+\par\medskip\noindent\textbf{Tabela 23 – Componentes e responsabilidades}\par
+Componente Tipo Responsabilidade Situação\par
+Interface React Implantação Telas, chamadas tipadas, uma conexão SSE por aba Implementado\par
+Proxy Vite ou Nginx Implantação Servir a interface e traduzir /api para /api/front/v1, Implementado\par
+sem buffer no SSE\par
+Rotas e controllers Negócio Receber HTTP, validar com Zod, padronizar erros Implementado\par
+Serviços de domínio Negócio Autorização por casa, rateio, idempotência, regras de Implementado\par
+tarefas e recorrências\par
+Repositórios (Prisma) Negócio Consultas parametrizadas dentro da transação do Implementado\par
+caso de uso\par
+Agendadores Negócio Gerar recorrências e avisos de vencimento a cada Implementado\par
+minuto; limpeza da LGPD a cada 6 horas\par
+PostgreSQL 18 Implantação Dados, fotos e comprovantes; constraints, triggers e Implementado\par
+funções de anonimização\par
+Brevo ou Resend Serviço externo Enviar o link de cadastro e de entrada Implementado\par
+Google Identity Serviço externo Validar a identidade Google Implementado; falta o\par
+Client ID de produção\par
+Filebeat, Elasticsearch Implantação Coletar e pesquisar os registros da API Implementado na\par
+e Kibana demonstração local\par
+Hospedagem pública Implantação Atender usuários reais por HTTPS Implementado no\par
+Render\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{APIs, autenticação e erros}
+O contrato OpenAPI tem 82 operações em /api. Os dados trafegam em JSON; a\par
+sessão usa JWT de 1 hora, e os erros seguem um formato único com identificador da\par
+requisição. As rotas se dividem em acesso, conta e privacidade, casa, financeiro, tarefas,\par
+notificações e operação.\par
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-25-image-1.png}\caption{Imagem extraída da página 25 do PDF de origem.}\end{figure}
+
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{Ambiente} & \textbf{Onde} & \textbf{Dados} & \textbf{Situação} \\ \hline
+Desenvolvimento & Docker Compose: interface 5173, API 3000, PostgreSQL 5432 & Dados locais da equipe & Concluído \\ \hline
+Testes & PostgreSQL dedicado na porta 5544, com schemas temporários por execução & Fictícios, apagados ao final & Concluído \\ \hline
+Integração contínua & GitHub Actions com PostgreSQL 18 temporário & Fictícios, descartados & Concluído (CI aprovada) \\ \hline
+Demonstração & Kubernetes local de um nó, namespaces rephouse-demo e rephouse-observabilidade & Fictícios, volume próprio & Concluído; não é produção \\ \hline
+Produção & Render, com HTTPS (rephouse.onrender.com) & Reais & Concluído: no ar e funcionando \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{Cenário} & \textbf{p95 de leitura} & \textbf{p95 de escrita} & \textbf{Vazão} & \textbf{Resultado} \\ \hline
+Sem anexos & 177,5 ms & 219,5 ms & 39,25 req/s & Meta atingida \\ \hline
+Com anexos de 256 KiB & 127,6 ms & 194,2 ms & 39,47 req/s & Meta não atingida: 145 respostas 429 \\ \hline
+\end{tabular}\end{center}
+\subsection{Banco de dados}
+O PostgreSQL guarda 21 tabelas criadas por 29 migrações, com as garantias no próprio\par
+banco: CHECKs e triggers impedem pagamento acima do saldo; transações SERIALIZABLE\par
+isolam operações simultâneas; a API usa uma conta sem permissão para alterar a estrutura; e\par
+fotos e comprovantes têm tipo, tamanho e SHA-256 conferidos.\par
+\subsection{Infraestrutura e ambientes}
+\par\medskip\noindent\textbf{Tabela 24 – Ambientes de execução}\par
+Ambiente Onde Dados Situação\par
+Desenvolvimento Docker Compose: interface 5173, API 3000, Dados locais da Concluído\par
+PostgreSQL 5432 equipe\par
+Testes PostgreSQL dedicado na porta 5544, com Fictícios, Concluído\par
+schemas temporários por execução apagados ao final\par
+Integração contínua GitHub Actions com PostgreSQL 18 temporário Fictícios, Concluído (CI\par
+descartados aprovada)\par
+Demonstração Kubernetes local de um nó, namespaces Fictícios, volume Concluído; não é\par
+rephouse-demo e rephouse-observabilidade próprio produção\par
+Produção Render, com HTTPS (rephouse.onrender.com) Reais Concluído: no ar e\par
+funcionando\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Escalabilidade}
+\par\medskip\noindent\textbf{Tabela 25 – Resultado do teste de carga (17/10/2026, versão 2.0.1)}\par
+Cenário p95 de leitura p95 de escrita Vazão Resultado\par
+Sem anexos 177,5 ms 219,5 ms 39,25 req/s Meta atingida\par
+Com anexos de 256 KiB 127,6 ms 194,2 ms 39,47 req/s Meta não atingida: 145\par
+respostas 429\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+As respostas 429 vêm do limite de dois uploads simultâneos por instância, mantido de\par
+propósito. Não há cache, fila, réplica de banco nem autoscaling.\par
+\subsection{Preparação reproduzível}
+Pré-requisitos: Git, Node.js 24, npm e Docker Desktop. Os scripts iniciar.sh\par
+(Linux) e iniciar.bat (Windows) criam o .env e sobem os contêineres; as dependências\par
+são instaladas com npm ci.\par
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Etapa} & \textbf{Job} & \textbf{Tipo} \\ \hline
+Instalar dependências pelo lockfile & todos & Automatizado \\ \hline
+Aplicar migrações em PostgreSQL 18 temporário & verificar, frontend & Automatizado \\ \hline
+Compilar, tipar, testar o backend e conferir o contrato & verificar & Automatizado \\ \hline
+Gerar o cliente do Prisma, build, lint e testes de navegador da interface & frontend & Automatizado \\ \hline
+Construir as imagens sem publicar; Gitleaks, Semgrep e Trivy & seguranca-e-imagens & Automatizado \\ \hline
+Revisão e merge & nenhum & Manual \\ \hline
+Deploy no Render (fora da CI) & nenhum & Concluído \\ \hline
+\end{tabular}\end{center}
+\subsection{Integração e disponibilização}
+O workflow "Validar backend" roda em push e PR. A execução 45761377574 aprovou\par
+os três jobs no commit eeed929.\par
+\par\medskip\noindent\textbf{Tabela 26 – Etapas da integração contínua}\par
+Etapa Job Tipo\par
+Instalar dependências pelo lockfile todos Automatizado\par
+Aplicar migrações em PostgreSQL 18 temporário verificar, frontend Automatizado\par
+Compilar, tipar, testar o backend e conferir o contrato verificar Automatizado\par
+Gerar o cliente do Prisma, build, lint e testes de navegador da frontend Automatizado\par
+interface\par
+Construir as imagens sem publicar; Gitleaks, Semgrep e Trivy seguranca-e-imagens Automatizado\par
+Revisão e merge nenhum Manual\par
+Deploy no Render (fora da CI) nenhum Concluído\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Kubernetes e Kibana (complemento pedido pela matéria de DevOps)}
+Os manifestos ficam em infra/devops/kubernetes/. A API grava registros\par
+em JSON sem dados pessoais; o Filebeat os lê, o Elasticsearch guarda índices por 7 dias e o\par
+Kibana permite buscar uma requisição pelo requestId. O ambiente de um nó não\par
+demonstra alta disponibilidade.\par
+\subsection{Operação e manutenção}
+/api/health e /api/ready conferem o processo e o banco; o código de suporte\par
+localiza falhas no Kibana; o backup usa pg\_dump, com restauração ensaiada em 25/11/2026.\par
+Ainda não há backup agendado.\par
+
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{Integrante} & \textbf{Atividades consideradas} & \textbf{Horas} & \textbf{Base do número} \\ \hline
+Mateus De Miranda & Backend, banco, frontend, DevOps, integração e documentação técnica & 82 & Relato próprio: 2 h por dia útil \\ \hline
+Erick Alves & Apresentações principais e documentação das entregas da disciplina & 40 & Estimativa \\ \hline
+Gabriel Santana & Modelagem inicial dos dados, otimização do banco, scripts e testes manuais & 45 & Relato do integrante \\ \hline
+Patrick José & Protótipos no Figma, UX e apoio no frontend & 40 & Estimativa \\ \hline
+Miquéias Barros & Scripts de preparação do ambiente e apoio à implantação & 25 & Estimativa \\ \hline
+João Victor & Formulário, divulgação e consolidação da pesquisa; testes com moradores & 20 & Estimativa \\ \hline
+Adriano Mikhael & Gestão do projeto & — & A registrar \\ \hline
+João Lucas & Desenvolvimento front-end & — & A registrar \\ \hline
+Lucas Soares & Desenvolvimento front-end & — & A registrar \\ \hline
+Total registrado &  & 252 &  \\ \hline
+\end{tabular}\end{center}
+\section{Tempo E Custos}
+As horas registradas somam cerca de 252 de outubro até a entrega. As horas de\par
+Adriano Mikhael, João Lucas e Lucas Soares ainda serão registradas.\par
+\subsection{Cronograma realizado}
+O cronograma foi reconstruído a partir das datas dos commits e das entregas parciais.\par
+O trabalho se concentrou em novembro.\par
+\par\medskip\noindent\textbf{Figura 9 – Cronograma realizado, reconstruído a partir do Git e das entregas}\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Horas por integrante}
+\par\medskip\noindent\textbf{Tabela 27 – Horas por integrante}\par
+Integrante Atividades consideradas Horas Base do número\par
+Mateus De Miranda Backend, banco, frontend, DevOps, integração e 82 Relato próprio: 2 h\par
+documentação técnica por dia útil\par
+Erick Alves Apresentações principais e documentação das 40 Estimativa\par
+entregas da disciplina\par
+Gabriel Santana Modelagem inicial dos dados, otimização do 45 Relato do integrante\par
+banco, scripts e testes manuais\par
+Patrick José Protótipos no Figma, UX e apoio no frontend 40 Estimativa\par
+Miquéias Barros Scripts de preparação do ambiente e apoio à 25 Estimativa\par
+implantação\par
+João Victor Formulário, divulgação e consolidação da 20 Estimativa\par
+pesquisa; testes com moradores\par
+Adriano Mikhael Gestão do projeto — A registrar\par
+João Lucas Desenvolvimento front-end — A registrar\par
+Lucas Soares Desenvolvimento front-end — A registrar\par
+Total registrado 252\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-28-image-1.png}\caption{Imagem extraída da página 28 do PDF de origem.}\end{figure}
+
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{Característica} & \textbf{Prioridade e motivo} & \textbf{Requisitos e meta} & \textbf{Verificação} \\ \hline
+Segurança & Alta: a casa guarda dados financeiros e pessoais de várias pessoas & RNF-01, RNF-05 e RNF-09 (Tabela 17) & Testes HTTP e de privacidade; Gitleaks, Semgrep e Trivy na CI \\ \hline
+Confiabilidade & Alta: um saldo errado acaba com a confiança dos moradores & RNF-02 e RNF-04 & Testes ACID e de concorrência; ensaios de persistência e de restauração \\ \hline
+Funcionalidade (adequação funcional) & Alta: o produto precisa cobrir contas, tarefas e moradores & Requisitos funcionais da Tabela 16 & Testes automatizados e jornadas no navegador (Tabela 29) \\ \hline
+Usabilidade & Alta: o público inclui pessoas com pouca familiaridade com tecnologia & RNF-07 e Modo simples (RF-AMP-10) & Piloto planejado; testes informais com moradores (Tabela 31) \\ \hline
+Manutenibilidade & Média: o código está concentrado em um integrante & RNF-03 e RNF-08 & Contrato da API conferido na CI, lint e regressão sem testes ignorados \\ \hline
+Eficiência de desempenho & Média: o volume previsto é pequeno (seção 1.3) & RNF-06 & Teste de carga de 17/10/2026; não repetido na versão 4.2.0 \\ \hline
+Portabilidade & Baixa: o ambiente já é padronizado em contêineres & RNF-08 & Docker Compose e Kubernetes local (seção 5.6) \\ \hline
+Compatibilidade & Baixa: as integrações externas são só e-mail e Google, fora da transação & Não há requisito próprio & Testes do adaptador de e-mail e do login com Google \\ \hline
+\end{tabular}\end{center}
+\section{Qualidade E Testes}
+Na integração contínua de 26/11/2026 passaram 489 testes automatizados, sem falha.\par
+Ainda falta testar com rigor o uso por pessoas reais.\par
+A equipe usou como referência as características da ISO/IEC 25010 para escolher\par
+prioridades, sem declarar conformidade.\par
+\par\medskip\noindent\textbf{Tabela 28 – Características de qualidade priorizadas}\par
+Característica Prioridade e motivo Requisitos e Verificação\par
+meta\par
+Segurança Alta: a casa guarda dados financeiros e RNF-01, Testes HTTP e de\par
+pessoais de várias pessoas RNF-05 e privacidade; Gitleaks,\par
+RNF-09 (Tabela Semgrep e Trivy na CI\par
+17)\par
+Confiabilidade Alta: um saldo errado acaba com a RNF-02 e Testes ACID e de\par
+confiança dos moradores RNF-04 concorrência; ensaios de\par
+persistência e de restauração\par
+Funcionalidade Alta: o produto precisa cobrir contas, Requisitos Testes automatizados e\par
+(adequação funcional) tarefas e moradores funcionais da jornadas no navegador\par
+\par\medskip\noindent\textbf{Tabela 16 (Tabela 29)}\par
+Usabilidade Alta: o público inclui pessoas com RNF-07 e Modo Piloto planejado; testes\par
+pouca familiaridade com tecnologia simples informais com moradores\par
+(RF-AMP-10) (Tabela 31)\par
+Manutenibilidade Média: o código está concentrado em RNF-03 e Contrato da API conferido na\par
+um integrante RNF-08 CI, lint e regressão sem testes\par
+ignorados\par
+Eficiência de Média: o volume previsto é pequeno RNF-06 Teste de carga de 17/10/2026;\par
+desempenho (seção 1.3) não repetido na versão 4.2.0\par
+Portabilidade Baixa: o ambiente já é padronizado em RNF-08 Docker Compose e\par
+contêineres Kubernetes local (seção 5.6)\par
+Compatibilidade Baixa: as integrações externas são só Não há requisito Testes do adaptador de e-mail\par
+e-mail e Google, fora da transação próprio e do login com Google\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Estratégia}
+Os testes usam HTTP e PostgreSQL reais, sem simular banco nem regra de negócio,\par
+em quatro níveis: unitário, banco e requisição, navegador (Playwright) e segurança (Gitleaks,\par
+Semgrep e Trivy).\par
+\subsection{Resultados com data}
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Verificação} & \textbf{Resultado} & \textbf{Data e fonte} \\ \hline
+Testes unitários e de processo (npm test) & 48 de 48 aprovados & CI aprovada, job verificar \\ \hline
+Testes de banco e requisição (npm run test:db) & 307 de 307 aprovados, 0 ignorados & CI aprovada, job verificar \\ \hline
+Testes de navegador (Playwright) & 134 de 134 aprovados & CI aprovada, job frontend \\ \hline
+Contrato da API e tipagem & Sem diferença entre o OpenAPI e os tipos & CI aprovada \\ \hline
+Gitleaks, Semgrep e Trivy & Aprovados no critério da seção 5.9 & CI aprovada, job seguranca-e-imagens \\ \hline
+Restauração de backup em ambiente novo & Dados, gatilhos, login e comprovante conferidos & Ensaio local de 25/11/2026 \\ \hline
+Persistência no Kubernetes & Tarefa, foto e comprovante mantidos depois de recriar o Pod do banco & Ensaio local de 22/11/2026 \\ \hline
+Carga com 50 usuários simultâneos & Meta atingida sem anexos; 145 respostas 429 com anexos & Ensaio local de 17/10/2026, versão 2.0.1 \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{ID} & \textbf{Requisito} & \textbf{Cenário} & \textbf{Resultado esperado e obtido} & \textbf{Tipo, ambiente e resultado} \\ \hline
+CT-01 & RF-MVP-07 & Conta de R\$ 100,00 entre 3 moradores & Partes de R\$ 33,34, R\$ 33,33 e R\$ 33,33, somando R\$ 100,00 & Automatizado (unitário), CI; aprovado em 26/11/2026 \\ \hline
+CT-02 & RF-MVP-08, RNF-02 & Pagamento maior que o que falta da parte & Recusado; nada gravado & Automatizado (banco e requisição), CI; aprovado em 26/11/2026 \\ \hline
+CT-04 & RF-MVP-10 & Duas pessoas assumem a mesma tarefa ao mesmo tempo & Uma assume; a outra recebe 409 & Automatizado (banco e requisição), CI; aprovado em 26/11/2026 \\ \hline
+CT-06 & RNF-01 & Morador tenta abrir despesa de outra república & 404, sem revelar que a despesa existe & Automatizado (banco e requisição), CI; aprovado em 26/11/2026 \\ \hline
+CT-07 & RF-AMP-11 & Titular pede os próprios dados & JSON só com os dados dele, sem senha, token ou dados de outros moradores & Automatizado (banco e requisição), CI; aprovado em 26/11/2026 \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Tabela 29 – Resultados das verificações}\par
+Verificação Resultado Data e fonte\par
+Testes unitários e de processo (npm 48 de 48 aprovados CI aprovada, job verificar\par
+test)\par
+Testes de banco e requisição (npm 307 de 307 aprovados, 0 ignorados CI aprovada, job verificar\par
+run test:db)\par
+Testes de navegador (Playwright) 134 de 134 aprovados CI aprovada, job frontend\par
+Contrato da API e tipagem Sem diferença entre o OpenAPI e os tipos CI aprovada\par
+Gitleaks, Semgrep e Trivy Aprovados no critério da seção 5.9 CI aprovada, job\par
+seguranca-e-imagens\par
+Restauração de backup em ambiente Dados, gatilhos, login e comprovante Ensaio local de 25/11/2026\par
+novo conferidos\par
+Persistência no Kubernetes Tarefa, foto e comprovante mantidos Ensaio local de 22/11/2026\par
+depois de recriar o Pod do banco\par
+Carga com 50 usuários simultâneos Meta atingida sem anexos; 145 respostas Ensaio local de 17/10/2026,\par
+429 com anexos versão 2.0.1\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Casos de teste representativos}
+\par\medskip\noindent\textbf{Tabela 30 – Casos de teste representativos}\par
+ID Requisito Cenário Resultado esperado e obtido Tipo, ambiente e\par
+resultado\par
+CT-01 RF-MVP-07 Conta de R\$ 100,00 entre 3 Partes de R\$ 33,34, R\$ 33,33 e Automatizado (unitário),\par
+moradores R\$ 33,33, somando R\$ 100,00 CI; aprovado em\par
+26/11/2026\par
+CT-02 RF-MVP-08, Pagamento maior que o Recusado; nada gravado Automatizado (banco e\par
+RNF-02 que falta da parte requisição), CI; aprovado\par
+em 26/11/2026\par
+CT-04 RF-MVP-10 Duas pessoas assumem a Uma assume; a outra recebe 409 Automatizado (banco e\par
+mesma tarefa ao mesmo requisição), CI; aprovado\par
+tempo em 26/11/2026\par
+CT-06 RNF-01 Morador tenta abrir 404, sem revelar que a despesa Automatizado (banco e\par
+despesa de outra república existe requisição), CI; aprovado\par
+em 26/11/2026\par
+CT-07 RF-AMP-11 Titular pede os próprios JSON só com os dados dele, sem Automatizado (banco e\par
+dados senha, token ou dados de outros requisição), CI; aprovado\par
+moradores em 26/11/2026\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Testes manuais e com usuários}
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Atividade} & \textbf{Responsável} & \textbf{Situação} \\ \hline
+Testes informais com moradores da própria casa e da vizinhança & João Victor Florêncio & Concluído; registro na pasta do Google Drive da equipe \\ \hline
+Testes manuais das jornadas e do banco & Gabriel Santana & Concluído; registro na pasta do Google Drive da equipe \\ \hline
+Revisão visual das telas no celular e no computador & Mateus & Concluído durante o redesign de 24 e 25/11, com capturas no repositório local \\ \hline
+Piloto de usabilidade RNF-07 (3 pessoas, até 5 minutos, sem ajuda) & Patrick José e João Victor Florêncio & Planejado para o 1º mês do roadmap \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{2.33cm}|p{2.33cm}|p{2.33cm}|p{2.33cm}|p{2.33cm}|p{2.33cm}|}\hline
+\textbf{Data} & \textbf{Defeito} & \textbf{Como apareceu} & \textbf{Impacto} & \textbf{Correção e reteste} & \textbf{Responsável} \\ \hline
+25/11/2026 & Backup e restauração quebrados desde a troca da imagem da API (24/11) & Ensaio de restauração & Alto: sem restauração, uma falha do banco perderia dados & Corrigido no mesmo dia; restauração ensaiada de novo & Mateus \\ \hline
+25/11/2026 & Job da interface não gerava o cliente do Prisma & CI vermelha & Bloqueava a CI e a entrega & Passo de geração incluído no workflow; CI aprovada em 26/11 & Mateus \\ \hline
+26/11/2026 & Falsos positivos do Gitleaks voltaram a acusar após mudança de linhas & CI vermelha & Bloqueava a CI & Lista de exceções revisada, com data e motivo de cada item; CI aprovada em 26/11 & Mateus \\ \hline
+26/11/2026 & Semgrep não regravava o próprio relatório no Linux da CI & CI vermelha & Bloqueava a CI & O script apaga e recria o arquivo; CI aprovada em 26/11 & Mateus \\ \hline
+26/11/2026 & Teste de pagamento concorrente aceitava só uma das duas ordens válidas & Falha intermitente na CI & CI instável, que poderia esconder um erro real & O teste aceita as duas ordens e ficou mais rigoroso nos valores; CI aprovada em 26/11 & Mateus \\ \hline
+25/11/2026 & A caixa de seleção concluía tarefas sem querer & Revisão da interface & Médio: tarefa concluída por engano & Seleção separada dos botões Concluir e Reabrir; teste de interface na CI & Mateus \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Tabela 31 – Testes manuais e com usuários}\par
+Atividade Responsável Situação\par
+Testes informais com moradores da própria João Victor Concluído; registro na pasta do Google\par
+casa e da vizinhança Florêncio Drive da equipe\par
+Testes manuais das jornadas e do banco Gabriel Santana Concluído; registro na pasta do Google\par
+Drive da equipe\par
+Revisão visual das telas no celular e no Mateus Concluído durante o redesign de 24 e\par
+computador 25/11, com capturas no repositório local\par
+Piloto de usabilidade RNF-07 (3 pessoas, Patrick José e João Planejado para o 1º mês do roadmap\par
+até 5 minutos, sem ajuda) Victor Florêncio\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Defeitos encontrados e corrigidos em novembro}
+\par\medskip\noindent\textbf{Tabela 32 – Defeitos encontrados e corrigidos em novembro}\par
+Data Defeito Como Impacto Correção e reteste Responsável\par
+apareceu\par
+25/11/2026 Backup e restauração Ensaio de Alto: sem Corrigido no mesmo Mateus\par
+quebrados desde a troca restauração restauração, uma dia; restauração\par
+da imagem da API falha do banco ensaiada de novo\par
+(24/11) perderia dados\par
+25/11/2026 Job da interface não CI vermelha Bloqueava a CI e Passo de geração Mateus\par
+gerava o cliente do a entrega incluído no\par
+Prisma workflow; CI\par
+aprovada em 26/11\par
+26/11/2026 Falsos positivos do CI vermelha Bloqueava a CI Lista de exceções Mateus\par
+Gitleaks voltaram a revisada, com data e\par
+acusar após mudança de motivo de cada item;\par
+linhas CI aprovada em 26/11\par
+26/11/2026 Semgrep não regravava o CI vermelha Bloqueava a CI O script apaga e Mateus\par
+próprio relatório no recria o arquivo; CI\par
+Linux da CI aprovada em 26/11\par
+26/11/2026 Teste de pagamento Falha CI instável, que O teste aceita as duas Mateus\par
+concorrente aceitava só intermitente na poderia esconder ordens e ficou mais\par
+uma das duas ordens CI um erro real rigoroso nos valores;\par
+válidas CI aprovada em 26/11\par
+25/11/2026 A caixa de seleção Revisão da Médio: tarefa Seleção separada dos Mateus\par
+concluía tarefas sem interface concluída por botões Concluir e\par
+querer engano Reabrir; teste de\par
+interface na CI\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{O que não foi testado}
+(cid:127) Uso por pessoas reais com registro (piloto RNF-07);\par
+(cid:127) Leitura de tela com NVDA ou TalkBack;\par
+(cid:127) Carga na versão 4.2.0;\par
+(cid:127) Login com Google com o Client ID de produção.\par
+Parecer de aceite (27/11/2026): a versão está aceita para demonstração com dados\par
+fictícios e não está aceita para uso com dados reais.\par
+
+\begin{center}\small\begin{tabular}{|p{3.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}\hline
+\textbf{Integrante} & \textbf{Função exercida} & \textbf{Evidência} & \textbf{Situação da evidência} \\ \hline
+Adriano Mikhael & Gestor do projeto & Commit de 16/10 na conta AdrianoMikhael (identidade a confirmar) & A confirmar \\ \hline
+Mateus De Miranda Santos Moura & Líder técnico: backend, banco, frontend, DevOps, integração e documentação técnica & 47 commits no repositório, PRs \#1 e \#3, execuções da CI & Verificável no GitHub \\ \hline
+João Lucas & Desenvolvedor front-end & PR \#2, protótipo de frontend, conta JoaoLucasVital (identidade a confirmar) & A confirmar \\ \hline
+Lucas Soares & Desenvolvedor front-end & A anexar & Pendente \\ \hline
+Miquéias Barros & Scripts de preparação do ambiente e apoio à implantação & Commits c3abc33 e 28348df (iniciar.bat e iniciar.sh), de 24/11 & Verificável no GitHub \\ \hline
+João Victor Florêncio & Pesquisa com usuários e testes com moradores & Exportação do Google Forms com 15 respostas e registro dos testes, na pasta do Google Drive da equipe & Na pasta do Google Drive da equipe \\ \hline
+Erick Alves & Apresentações principais e documentação das entregas da disciplina & Arquivos das apresentações e documentos das entregas parciais & Na pasta do Google Drive da equipe e no GitHub \\ \hline
+Gabriel Santana & Modelagem inicial dos dados, otimização do banco, scripts e testes manuais & Modelo de dados e registros dos testes, na pasta do Google Drive da equipe & Na pasta do Google Drive da equipe \\ \hline
+Patrick José & Protótipos no Figma, UX e apoio no frontend & Arquivo e capturas do Figma, na pasta do Google Drive da equipe & Na pasta do Google Drive da equipe \\ \hline
+\end{tabular}\end{center}
+\section{Equipe, Responsabilidades E Comunicação}
+A equipe tem nove integrantes. Adriano Mikhael é o gestor do projeto, e João Lucas e\par
+Lucas Soares são os desenvolvedores front-end. O código registrado no repositório está\par
+concentrado em Mateus (47 dos 51 commits).\par
+\subsection{Funções e evidências}
+\par\medskip\noindent\textbf{Tabela 33 – Funções e evidências por integrante}\par
+Integrante Função exercida Evidência Situação da\par
+evidência\par
+Adriano Mikhael Gestor do projeto Commit de 16/10 na conta A confirmar\par
+AdrianoMikhael (identidade a\par
+confirmar)\par
+Mateus De Miranda Líder técnico: backend, banco, 47 commits no repositório, PRs \#1 e Verificável no\par
+Santos Moura frontend, DevOps, integração e \#3, execuções da CI GitHub\par
+documentação técnica\par
+João Lucas Desenvolvedor front-end PR \#2, protótipo de frontend, conta A confirmar\par
+JoaoLucasVital (identidade a\par
+confirmar)\par
+Lucas Soares Desenvolvedor front-end A anexar Pendente\par
+Miquéias Barros Scripts de preparação do Commits c3abc33 e 28348df Verificável no\par
+ambiente e apoio à implantação (iniciar.bat e iniciar.sh), de 24/11 GitHub\par
+João Victor Pesquisa com usuários e testes Exportação do Google Forms com 15 Na pasta do\par
+Florêncio com moradores respostas e registro dos testes, na Google Drive da\par
+pasta do Google Drive da equipe equipe\par
+Erick Alves Apresentações principais e Arquivos das apresentações e Na pasta do\par
+documentação das entregas da documentos das entregas parciais Google Drive da\par
+disciplina equipe e no\par
+GitHub\par
+Gabriel Santana Modelagem inicial dos dados, Modelo de dados e registros dos Na pasta do\par
+otimização do banco, scripts e testes, na pasta do Google Drive da Google Drive da\par
+testes manuais equipe equipe\par
+Patrick José Protótipos no Figma, UX e apoio Arquivo e capturas do Figma, na Na pasta do\par
+no frontend pasta do Google Drive da equipe Google Drive da\par
+equipe\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+Pasta de evidências no Google Drive: evidências do RepHouse.\par
+\subsection{Matriz de responsabilidades (RACI)}
+R = executa; A = responde pelo resultado; C = é consultado; I = é informado.\par
+
+\begin{center}\small\begin{tabular}{|p{1.4cm}|p{1.4cm}|p{1.4cm}|p{1.4cm}|p{1.4cm}|p{1.4cm}|p{1.4cm}|p{1.4cm}|p{1.4cm}|p{1.4cm}|}\hline
+\textbf{Atividade} & \textbf{Adriano} & \textbf{Mateus} & \textbf{João Lucas} & \textbf{Lucas Soares} & \textbf{Miquéias} & \textbf{João Victor} & \textbf{Erick} & \textbf{Gabriel} & \textbf{Patrick} \\ \hline
+Requisitos e escopo & A & R & C & C & C & C & C & C & C \\ \hline
+Pesquisa com usuários & A & C & I & I & I & R & I & I & C \\ \hline
+Modelagem inicial dos dados & I & A & I & I & I & I & I & R & I \\ \hline
+Backend e banco de dados & I & R/A & I & I & I & I & I & C & I \\ \hline
+Protótipos e UX & A & C & C & C & I & C & I & I & R \\ \hline
+Interface (frontend) & I & A & R & R & I & I & I & I & C \\ \hline
+Scripts de ambiente & I & A & I & I & R & I & I & C & I \\ \hline
+DevOps, CI, Kubernetes e Kibana & I & R/A & I & I & C & I & I & I & I \\ \hline
+Testes automatizados & I & R/A & C & C & I & I & I & I & I \\ \hline
+Testes manuais e com moradores & I & A & I & I & I & R & I & R & I \\ \hline
+Apresentações & A & C & I & I & I & C & R & I & C \\ \hline
+Documentação das entregas parciais & A & C & I & I & I & I & R & I & I \\ \hline
+Documentação final da AV2 & A & R & C & C & C & C & C & C & C \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{Público} & \textbf{Informação e objetivo} & \textbf{Emissor e canal} & \textbf{Frequência ou gatilho} & \textbf{Registro} \\ \hline
+Equipe & Divisão de tarefas, bloqueios e arquivos (como o modelo de dados) & Adriano Mikhael e qualquer integrante, no grupo de WhatsApp & Quando surge & Histórico do grupo; decisões de escopo vão para os commits e a documentação \\ \hline
+Equipe & Resultado de cada alteração do código & GitHub Actions & A cada push e PR & Execuções da CI no GitHub \\ \hline
+Professor & Entregas parciais e documentação final & Erick Alves (parciais) e Mateus (final), pelo canal da disciplina & Datas de entrega & Documento entregue \\ \hline
+Participantes da pesquisa e do piloto & Convite, instruções e resultado & João Victor Florêncio, por formulário e WhatsApp & Início de cada etapa do roadmap & Respostas exportadas e registro do piloto \\ \hline
+Moradores que usam o app & Vencimentos, tarefas e entrada ou saída de moradores & O próprio RepHouse, por notificação & Automático & Notificações gravadas no banco \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Tabela 34 – Matriz RACI da equipe}\par
+Atividade Adriano Mateus João Lucas Miquéias João Erick Gabriel Patrick\par
+Lucas Soares Victor\par
+Requisitos e escopo A R C C C C C C C\par
+Pesquisa com usuários A C I I I R I I C\par
+Modelagem inicial dos dados I A I I I I I R I\par
+Backend e banco de dados I R/A I I I I I C I\par
+Protótipos e UX A C C C I C I I R\par
+Interface (frontend) I A R R I I I I C\par
+Scripts de ambiente I A I I R I I C I\par
+DevOps, CI, Kubernetes e I R/A I I C I I I I\par
+Kibana\par
+Testes automatizados I R/A C C I I I I I\par
+Testes manuais e com I A I I I R I R I\par
+moradores\par
+Apresentações A C I I I C R I C\par
+Documentação das entregas A C I I I I R I I\par
+parciais\par
+Documentação final da AV2 A R C C C C C C C\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Comunicação}
+\par\medskip\noindent\textbf{Tabela 35 – Plano de comunicação}\par
+Público Informação e objetivo Emissor e canal Frequência ou Registro\par
+gatilho\par
+Equipe Divisão de tarefas, Adriano Mikhael e Quando surge Histórico do grupo;\par
+bloqueios e arquivos qualquer integrante, no decisões de escopo\par
+(como o modelo de grupo de WhatsApp vão para os commits e\par
+dados) a documentação\par
+Equipe Resultado de cada GitHub Actions A cada push e Execuções da CI no\par
+alteração do código PR GitHub\par
+Professor Entregas parciais e Erick Alves (parciais) e Datas de Documento entregue\par
+documentação final Mateus (final), pelo canal entrega\par
+da disciplina\par
+Participantes da Convite, instruções e João Victor Florêncio, por Início de cada Respostas exportadas\par
+pesquisa e do resultado formulário e WhatsApp etapa do e registro do piloto\par
+piloto roadmap\par
+Moradores que Vencimentos, tarefas e O próprio RepHouse, por Automático Notificações gravadas\par
+usam o app entrada ou saída de notificação no banco\par
+moradores\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Uso de inteligência artificial}
+Houve consenso no grupo para assinar o Claude, da Anthropic, como agente de apoio.\par
+A ferramenta auxilia; as decisões e a responsabilidade continuam com a equipe.\par
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Uso} & \textbf{Quem usou} & \textbf{Como o resultado foi revisado} \\ \hline
+Código, testes e scripts de DevOps (Claude Code) & Mateus & Todo código passou pelos testes automatizados e pela CI antes de ser integrado \\ \hline
+Diagnóstico e correção das falhas da CI & Mateus & A correção só foi aceita com a CI verde no GitHub (execução 45761377574) \\ \hline
+Rascunho e revisão desta documentação & Mateus; revisão do grupo antes da apresentação & Cada número foi conferido contra o repositório, a CI e os arquivos de evidência \\ \hline
+Apoio às demais tarefas do projeto & Integrantes do grupo, conforme a necessidade & Quem usou confere o resultado antes de levá-lo ao grupo \\ \hline
+\end{tabular}\end{center}
+\par\medskip\noindent\textbf{Tabela 36 – Uso de inteligência artificial no projeto}\par
+Uso Quem usou Como o resultado foi revisado\par
+Código, testes e scripts de DevOps Mateus Todo código passou pelos testes automatizados e\par
+(Claude Code) pela CI antes de ser integrado\par
+Diagnóstico e correção das falhas Mateus A correção só foi aceita com a CI verde no\par
+da CI GitHub (execução 45761377574)\par
+Rascunho e revisão desta Mateus; revisão do Cada número foi conferido contra o repositório,\par
+documentação grupo antes da a CI e os arquivos de evidência\par
+apresentação\par
+Apoio às demais tarefas do projeto Integrantes do grupo, Quem usou confere o resultado antes de levá-lo\par
+conforme a ao grupo\par
+necessidade\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Riscos de equipe e resposta}
+A concentração do código em um integrante é o maior risco da equipe. A resposta\par
+combina documentação por funcionalidade, scripts que sobem o ambiente em um comando e\par
+revisão cruzada com os desenvolvedores front-end João Lucas e Lucas Soares.\par
+
+\begin{center}\small\begin{tabular}{|p{2.33cm}|p{2.33cm}|p{2.33cm}|p{2.33cm}|p{2.33cm}|p{2.33cm}|}\hline
+\textbf{Risco} & \textbf{Prob. e impacto} & \textbf{Prioridade} & \textbf{Resposta} & \textbf{Gatilho e contingência} & \textbf{Resp.} \\ \hline
+Código concentrado em um integrante; correções param se ele faltar & Alta e alto & Alta & Mitigar: documentação, scripts e revisão com os devs front-end & Mais de 3 dias úteis sem commits no piloto: manter só correções críticas & Mateus e Adriano \\ \hline
+Orçamento estudantil apertado; casas recusam o plano pago & Média e alto & Alta & Mitigar: pergunta de preço e pré-venda antes de contratar & Menos de 3 casas aceitam pagar: rever preço e plano grátis & João Victor \\ \hline
+A rotina antiga é mais cômoda; casas abandonam o app & Média e alto & Alta & Mitigar: entrevistas e correções semanais & Menos de 6 de 10 casas ativas na 4ª semana: repetir a etapa & Patrick José \\ \hline
+Acesso indevido a dados ou comprovantes & Baixa e alto & Média & Mitigar: arquivos privados, anonimização, revisão jurídica & Revogar sessões e comunicar titulares e a ANPD & Mateus \\ \hline
+Perda do banco sem backup agendado & Média e alto & Alta & Evitar: não publicar com dados reais sem backup & Falha no ensaio de restauração: suspender a publicação & Mateus \\ \hline
+Limites do plano gratuito de e-mail e hospedagem & Média e médio & Média & Mitigar: Resend como segundo provedor & E-mails recusados: trocar de provedor & Mateus \\ \hline
+Demonstração falha na apresentação & Baixa e médio & Média & Mitigar: subir antes; capturas como plano B & Sem resposta 10 minutos antes: apresentar pelas capturas & Mateus e Erick \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{Serviço} & \textbf{Uso} & \textbf{Alternativa} & \textbf{Custo atual} & \textbf{Aceite e saída} \\ \hline
+GitHub e Actions & Repositório, PRs e CI & GitLab & Gratuito & CI verde; o Git é portátil \\ \hline
+Brevo e Resend & E-mails de acesso & Servidor SMTP próprio & Gratuito & Link válido; troca por configuração \\ \hline
+Google Identity & Login com Google & Senha e link & Gratuito & Exige Client ID; pode ser desligado \\ \hline
+Render & Publicação da aplicação & AWS & Gratuito no início & Site com HTTPS; imagens Docker são portáveis \\ \hline
+Docker, Kubernetes, Elasticsearch, Kibana & Execução e observabilidade & Nuvem paga & Sem custo & Ensaios da Tabela 29 \\ \hline
+Figma & Protótipos & Desenho à mão & Gratuito ou educacional & Exportar as telas \\ \hline
+Claude Code & Apoio de IA & Desenvolvimento sem IA & R\$ 110 por mês & Revisão humana, testes e CI \\ \hline
+\end{tabular}\end{center}
+\section{Riscos E Aquisições}
+Os maiores riscos são de negócio e de equipe: a casa pode não pagar, pode parar de\par
+usar, e o código está concentrado em uma pessoa.\par
+\subsection{Registro de riscos}
+\par\medskip\noindent\textbf{Tabela 37 – Registro de riscos}\par
+Risco Prob. e Prioridade Resposta Gatilho e contingência Resp.\par
+impacto\par
+Código concentrado em um Alta e alto Alta Mitigar: Mais de 3 dias úteis sem Mateus e\par
+integrante; correções param documentação, scripts commits no piloto: Adriano\par
+se ele faltar e revisão com os devs manter só correções\par
+front-end críticas\par
+Orçamento estudantil Média e Alta Mitigar: pergunta de Menos de 3 casas João Victor\par
+apertado; casas recusam o alto preço e pré-venda aceitam pagar: rever\par
+plano pago antes de contratar preço e plano grátis\par
+A rotina antiga é mais Média e Alta Mitigar: entrevistas e Menos de 6 de 10 casas Patrick José\par
+cômoda; casas abandonam o alto correções semanais ativas na 4ª semana:\par
+app repetir a etapa\par
+Acesso indevido a dados ou Baixa e Média Mitigar: arquivos Revogar sessões e Mateus\par
+comprovantes alto privados, comunicar titulares e a\par
+anonimização, revisão ANPD\par
+jurídica\par
+Perda do banco sem backup Média e Alta Evitar: não publicar Falha no ensaio de Mateus\par
+agendado alto com dados reais sem restauração: suspender a\par
+backup publicação\par
+Limites do plano gratuito de Média e Média Mitigar: Resend como E-mails recusados: Mateus\par
+e-mail e hospedagem médio segundo provedor trocar de provedor\par
+Demonstração falha na Baixa e Média Mitigar: subir antes; Sem resposta 10 Mateus e\par
+apresentação médio capturas como plano B minutos antes: Erick\par
+apresentar pelas\par
+capturas\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Aquisições e serviços externos}
+\par\medskip\noindent\textbf{Tabela 38 – Serviços externos e aquisições}\par
+Serviço Uso Alternativa Custo atual Aceite e saída\par
+GitHub e Actions Repositório, PRs e CI GitLab Gratuito CI verde; o Git é portátil\par
+Brevo e Resend E-mails de acesso Servidor SMTP Gratuito Link válido; troca por\par
+próprio configuração\par
+Google Identity Login com Google Senha e link Gratuito Exige Client ID; pode\par
+ser desligado\par
+Render Publicação da AWS Gratuito no início Site com HTTPS;\par
+aplicação imagens Docker são\par
+portáveis\par
+Docker, Kubernetes, Execução e Nuvem paga Sem custo Ensaios da Tabela 29\par
+Elasticsearch, Kibana observabilidade\par
+Figma Protótipos Desenho à mão Gratuito ou Exportar as telas\par
+educacional\par
+Claude Code Apoio de IA Desenvolvimento R\$ 110 por mês Revisão humana, testes e\par
+sem IA CI\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+\begin{center}\small\begin{tabular}{|p{4.67cm}|p{4.67cm}|p{4.67cm}|}\hline
+\textbf{Item} & \textbf{Memória de cálculo} & \textbf{Valor} \\ \hline
+Equipe & Bolsas para os 9 integrantes por 3 meses (distribuição a seguir) & R\$ 36.000 \\ \hline
+Infraestrutura & Hospedagem no Render, banco, e-mail, domínio e backup por 3 meses, com teto de cerca de R\$ 800 por mês (o valor estimado para a AWS em 2.8) & R\$ 3.000 \\ \hline
+Aquisição de casas & Até 100 casas convidadas nos 90 dias, incluindo as 10 do piloto, × CAC de R\$ 30 & R\$ 3.000 \\ \hline
+Revisão jurídica da LGPD & Política, termos e retenção revisados por profissional & R\$ 3.000 \\ \hline
+Pesquisa e testes com usuários & Entrevistas, testes de usabilidade e pequenos incentivos & R\$ 2.000 \\ \hline
+Reserva & Imprevistos e variação do dólar & R\$ 3.000 \\ \hline
+Total &  & R\$ 50.000 \\ \hline
+\end{tabular}\end{center}
+\section{Consolidação, Roadmap E Próximos Passos}
+Com R\$ 50 mil, a equipe usaria os próximos 90 dias para validar antes de crescer. É\par
+um plano proposto: a publicação no Render já foi feita, as demais ações não começaram e\par
+nenhum investimento foi recebido.\par
+\subsection{Roadmap de 90 dias (proposta)}
+\par\medskip\noindent\textbf{Figura 10 – Roadmap proposto de 90 dias, com o critério de cada etapa}\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+Cada etapa termina num critério de passagem: 5 casas usando de verdade (dias 1 a 30),\par
+6 de 10 repúblicas ativas na 4ª semana (dias 31 a 60) e 3 casas aceitando pagar (dias 61 a 90).\par
+\subsection{Uso dos R\$ 50 mil (proposta)}
+\par\medskip\noindent\textbf{Tabela 39 – Uso proposto dos R\$ 50 mil}\par
+Item Memória de cálculo Valor\par
+Equipe Bolsas para os 9 integrantes por 3 meses (distribuição a seguir) R\$ 36.000\par
+Infraestrutura Hospedagem no Render, banco, e-mail, domínio e backup por R\$ 3.000\par
+3 meses, com teto de cerca de R\$ 800 por mês (o valor\par
+estimado para a AWS em 2.8)\par
+Aquisição de casas Até 100 casas convidadas nos 90 dias, incluindo as 10 do R\$ 3.000\par
+piloto, × CAC de R\$ 30\par
+Revisão jurídica da LGPD Política, termos e retenção revisados por profissional R\$ 3.000\par
+Pesquisa e testes com Entrevistas, testes de usabilidade e pequenos incentivos R\$ 2.000\par
+usuários\par
+Reserva Imprevistos e variação do dólar R\$ 3.000\par
+Total R\$ 50.000\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.86\textwidth,height=0.55\textheight,keepaspectratio]{../images/page-36-image-1.png}\caption{Imagem extraída da página 36 do PDF de origem.}\end{figure}
+
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{Integrante} & \textbf{Função} & \textbf{Por mês} & \textbf{Em 3 meses} & \textbf{Parte} \\ \hline
+Mateus De Miranda & Líder técnico & R\$ 2.200,00 & R\$ 6.600,00 & 18,3\% \\ \hline
+Adriano Mikhael & Gestor do projeto & R\$ 1.800,00 & R\$ 5.400,00 & 15,0\% \\ \hline
+João Lucas & Dev front-end & R\$ 1.500,00 & R\$ 4.500,00 & 12,5\% \\ \hline
+Lucas Soares & Dev front-end & R\$ 1.500,00 & R\$ 4.500,00 & 12,5\% \\ \hline
+Miquéias Barros & Ambiente e implantação & R\$ 1.000,00 & R\$ 3.000,00 & 8,3\% \\ \hline
+Gabriel Santana & Banco de dados e testes & R\$ 1.000,00 & R\$ 3.000,00 & 8,3\% \\ \hline
+Erick Alves & Apresentações e documentação & R\$ 1.000,00 & R\$ 3.000,00 & 8,3\% \\ \hline
+Patrick José & Protótipos e UX & R\$ 1.000,00 & R\$ 3.000,00 & 8,3\% \\ \hline
+João Victor & Pesquisa com usuários & R\$ 1.000,00 & R\$ 3.000,00 & 8,3\% \\ \hline
+Total &  & R\$ 12.000,00 & R\$ 36.000,00 & 100\% \\ \hline
+\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{Evidência} & \textbf{Data} & \textbf{Onde está} & \textbf{O que comprova} & \textbf{Seção} \\ \hline
+Execução 45761377574 do GitHub Actions & 26/11/2026 & GitHub Actions & 489 testes aprovados e verificação de segurança aprovada & 5.9, 7.2 \\ \hline
+Histórico de commits e PRs & 12/09 até a entrega & Repositório no GitHub & Autoria, cronograma, PRs e revisões & 6.1, 8.1 \\ \hline
+Respostas da pesquisa (15) & 22 e 23/11/2026 & Pasta do Google Drive da equipe (João Victor Florêncio) & Validação do problema & 2.1 \\ \hline
+Política e adequação à LGPD & 26/11/2026 & No repositório: documentacao/LGPD.md & Direitos do titular implementados e o que falta & 2.4, 3.2, 5.5 \\ \hline
+Contrato da API (OpenAPI) & Versão 4.2.0 & No repositório: documentacao/openapi.json & 82 operações e o formato de erros & 5.4 \\ \hline
+Manifestos do Kubernetes, Filebeat e painel do Kibana & Novembro de 2026 & No repositório: infra/devops/kubernetes/ & Demonstração pedida pelo professor & 5.10 \\ \hline
+Medição de carga & 17/10/2026 & No repositório: documentacao/evidencias/ & p95 e vazão com 50 usuários & 1.3, 5.7 \\ \hline
+Modelo de dados inicial & Set/2026 & Pasta do Google Drive da equipe (Gabriel Santana) & Modelagem inicial & 8.1 \\ \hline
+Protótipos no Figma & Set/2026 & Pasta do Google Drive da equipe (Patrick José) & Protótipos e UX & 8.1 \\ \hline
+Documentos das entregas parciais & Setembro a novembro de 2026 & Pasta do Google Drive da equipe e GitHub (Erick Alves) & Entregas parciais e apresentações & 8.1 \\ \hline
+\end{tabular}\end{center}
+A parcela da equipe é dividida conforme a responsabilidade de cada função no período:\par
+liderança técnica, gestão, desenvolvimento front-end e funções de apoio.\par
+\par\medskip\noindent\textbf{Tabela 40 – Quanto cada integrante receberia (proposta)}\par
+Integrante Função Por mês Em 3 meses Parte\par
+Mateus De Miranda Líder técnico R\$ 2.200,00 R\$ 6.600,00 18,3\%\par
+Adriano Mikhael Gestor do projeto R\$ 1.800,00 R\$ 5.400,00 15,0\%\par
+João Lucas Dev front-end R\$ 1.500,00 R\$ 4.500,00 12,5\%\par
+Lucas Soares Dev front-end R\$ 1.500,00 R\$ 4.500,00 12,5\%\par
+Miquéias Barros Ambiente e implantação R\$ 1.000,00 R\$ 3.000,00 8,3\%\par
+Gabriel Santana Banco de dados e testes R\$ 1.000,00 R\$ 3.000,00 8,3\%\par
+Erick Alves Apresentações e documentação R\$ 1.000,00 R\$ 3.000,00 8,3\%\par
+Patrick José Protótipos e UX R\$ 1.000,00 R\$ 3.000,00 8,3\%\par
+João Victor Pesquisa com usuários R\$ 1.000,00 R\$ 3.000,00 8,3\%\par
+Total R\$ 12.000,00 R\$ 36.000,00 100\%\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+\subsection{Catálogo de evidências}
+\par\medskip\noindent\textbf{Tabela 41 – Catálogo de evidências}\par
+Evidência Data Onde está O que comprova Seção\par
+Execução 45761377574 do 26/11/2026 GitHub Actions 489 testes aprovados e 5.9, 7.2\par
+GitHub Actions verificação de\par
+segurança aprovada\par
+Histórico de commits e PRs 12/09 até a Repositório no GitHub Autoria, cronograma, 6.1, 8.1\par
+entrega PRs e revisões\par
+Respostas da pesquisa (15) 22 e 23/11/2026 Pasta do Google Drive da Validação do problema 2.1\par
+equipe (João Victor Florêncio)\par
+Política e adequação à 26/11/2026 No repositório: Direitos do titular 2.4,\par
+LGPD documentacao/LGPD.md implementados e o que 3.2, 5.5\par
+falta\par
+Contrato da API (OpenAPI) Versão 4.2.0 No repositório: 82 operações e o 5.4\par
+documentacao/openapi.json formato de erros\par
+Manifestos do Kubernetes, Novembro de No repositório: Demonstração pedida 5.10\par
+Filebeat e painel do Kibana 2026 infra/devops/kubernetes/ pelo professor\par
+Medição de carga 17/10/2026 No repositório: p95 e vazão com 50 1.3, 5.7\par
+documentacao/evidencias/ usuários\par
+Modelo de dados inicial Set/2026 Pasta do Google Drive da Modelagem inicial 8.1\par
+equipe (Gabriel Santana)\par
+Protótipos no Figma Set/2026 Pasta do Google Drive da Protótipos e UX 8.1\par
+equipe (Patrick José)\par
+Documentos das entregas Setembro a Pasta do Google Drive da Entregas parciais e 8.1\par
+parciais novembro de equipe e GitHub (Erick Alves) apresentações\par
+2026\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+\begin{center}\small\begin{tabular}{|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|}\hline
+\textbf{Frente} & \textbf{Previsto} & \textbf{Realizado} & \textbf{Pendente} & \textbf{Responsável e previsão} \\ \hline
+Produto & 21 requisitos funcionais (outubro e novembro) & 22 de 23 concluídos, com 2 requisitos novos (Modo simples e LGPD) & Client ID do Google em produção & Mateus, 1º mês do roadmap \\ \hline
+Qualidade & Regressão automatizada verde & 489 testes aprovados na CI & Piloto RNF-07, leitor de tela, carga na 4.2.0 & Patrick José e João Victor Florêncio (piloto); Mateus (carga), 1º mês \\ \hline
+Plataforma & Ambiente reproduzível e publicação & Docker, Kubernetes com Kibana, CI com segurança e aplicação publicada no Render & Backup agendado e cópia externa & Mateus, 1º mês \\ \hline
+Validação & Pesquisa e piloto & Pesquisa com 15 respostas & Piloto com 10 repúblicas; pergunta de preço & João Victor Florêncio, 1º e 2º mês \\ \hline
+Negócio & Modelo de receita & Freemium por casa, CAC e LTV simulados, custos como empresa & Pré-venda do plano pago & João Victor Florêncio e Mateus, 3º mês \\ \hline
+Equipe & Evidência de cada função & Funções declaradas; evidências de Mateus e Miquéias verificáveis & Evidências dos demais integrantes e horas dos três novos & Cada integrante e Adriano, antes de 01/12/2026 \\ \hline
+\end{tabular}\end{center}
+\section{Fechamento E Conferência}
+Referência: versão 4.2.0, commit eeed929. O produto técnico previsto foi entregue e\par
+testado; a aplicação está publicada e funcionando no Render; ficam pendentes o piloto, a\par
+validação de preço e parte das evidências individuais.\par
+\subsection{Previsto, realizado e pendente}
+\par\medskip\noindent\textbf{Tabela 42 – Previsto, realizado e pendente}\par
+Frente Previsto Realizado Pendente Responsável e\par
+previsão\par
+Produto 21 requisitos 22 de 23 concluídos, com 2 Client ID do Google Mateus, 1º mês do\par
+funcionais (outubro requisitos novos (Modo simples em produção roadmap\par
+e novembro) e LGPD)\par
+Qualidade Regressão 489 testes aprovados na CI Piloto RNF-07, leitor Patrick José e João\par
+automatizada verde de tela, carga na 4.2.0 Victor Florêncio\par
+(piloto); Mateus\par
+(carga), 1º mês\par
+Plataforma Ambiente Docker, Kubernetes com Backup agendado e Mateus, 1º mês\par
+reproduzível e Kibana, CI com segurança e cópia externa\par
+publicação aplicação publicada no Render\par
+Validação Pesquisa e piloto Pesquisa com 15 respostas Piloto com 10 João Victor\par
+repúblicas; pergunta Florêncio, 1º e 2º\par
+de preço mês\par
+Negócio Modelo de receita Freemium por casa, CAC e Pré-venda do plano João Victor\par
+LTV simulados, custos como pago Florêncio e Mateus,\par
+empresa 3º mês\par
+Equipe Evidência de cada Funções declaradas; evidências Evidências dos Cada integrante e\par
+função de Mateus e Miquéias demais integrantes e Adriano, antes de\par
+verificáveis horas dos três novos 01/12/2026\par
+\par\smallskip\noindent\footnotesize Fonte: Elaborada pela equipe.\normalsize\par\medskip
+
+\section*{Glossário}
+\addcontentsline{toc}{section}{Glossário}
+Definições baseadas nos slides das aulas do professor Luis Fernando Pereira Santos (Uninassau, 2026),\par
+listados nas referências.\par
+Análise de viabilidade: verificação das frentes técnica, econômica e operacional antes de investir\par
+(seções 2.7 e 2.8).\par
+Análise PESTEL: avaliação de fatores externos políticos, econômicos, sociais, tecnológicos,\par
+ecológicos e legais (seção 2.5).\par
+Análise SWOT: mapa de forças, fraquezas, oportunidades e ameaças (seção 2.4).\par
+Aquisições: processo de obter recursos de terceiros: planejar, conduzir, controlar e encerrar (seção\par
+9.2).\par
+CI/CD: integração e entrega contínuas: cada commit é integrado e testado automaticamente (seção\par
+5.9).\par
+Cronograma e gráfico de Gantt: planejamento das atividades no tempo, com marcos e barras\par
+horizontais (seção 6.1).\par
+EAP: Estrutura Analítica do Projeto, decomposição hierárquica em entregáveis (seção 3.4).\par
+Garantia e controle da qualidade: a garantia é preventiva e atua no processo; o controle é detectivo e\par
+atua no produto (seção 7).\par
+ISO/IEC 25010: norma das características de qualidade de software (seções 3.3 e 7).\par
+Kanban: método de fluxo visual de tarefas em colunas, com limite de trabalho em progresso (seção\par
+4.1).\par
+Matriz RACI: indica quem executa, aprova, é consultado e é informado (seção 8.2).\par
+Plano de comunicação: define quem fala com quem, sobre o quê, quando e por qual canal (seção 8.3).\par
+Risco, resposta e contingência: evento incerto classificado por probabilidade e impacto, com resposta\par
+definida (seção 9.1).\par
+TCO e ROI: custo total de propriedade e retorno sobre o investimento (seção 2.8).\par
+
+\section*{Referências}
+\addcontentsline{toc}{section}{Referências}
+AMAZON WEB SERVICES. AWS Pricing Calculator. Disponível em: https://calculator.aws/. Acesso em: 26 nov.\par
+2026.\par
+APRENDER21. Carreira de desenvolvedor: salário no Brasil. Disponível em:\par
+https://br.aprender21.com/blog/carreira-desenvolvedor-salario-brasil. Acesso em: 26 nov. 2026.\par
+BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). Disponível em:\par
+https://www.planalto.gov.br/ccivil\_03/\_ato2015-2018/2018/lei/l13709.htm. Acesso em: 26 nov. 2026.\par
+GITHUB. GitHub Actions documentation. Disponível em: https://docs.github.com/actions. Acesso em: 26 nov. 2026.\par
+GLASSDOOR. Salários de desenvolvedor júnior em São Paulo, SP. Disponível em: https://www.glassdoor.com.br/Sal\par
+\%C3\%A1rios/s\%C3\%A3o-paulo-desenvolvedor-jr-sal\%C3\%A1rio-SRCH\_IL.0,9\_IM1009\_KO10,26.htm. Acesso em:\par
+26 nov. 2026.\par
+GLASSDOOR. Salários de engenheiro de software em Maceió, AL. Disponível em: https://www.glassdoor.com.br/Sal\par
+\%C3\%A1rios/macei\%C3\%B3-al-engenheiro-de-software-sal\%C3\%A1rio-SRCH\_IL.0,9\_IC2443621\_KO10,32.htm.\par
+Acesso em: 26 nov. 2026.\par
+GOOGLE. Sign in with Google for Web. Disponível em: https://developers.google.com/identity/gsi/web. Acesso em:\par
+26 nov. 2026.\par
+INDEED. Salários de desenvolvedor pleno em São Paulo, SP. Disponível em:\par
+https://br.indeed.com/career/desenvolvedor-pleno/salaries/S\%C3\%A3o-Paulo--SP. Acesso em: 26 nov. 2026.\par
+INDEED. Salários de programador e desenvolvedor em Maceió, AL. Disponível em:\par
+https://br.indeed.com/career/programador-\&-desenvolvedor/salaries/Macei\%C3\%B3--AL. Acesso em: 26 nov. 2026.\par
+INSTITUTO FEDERAL DE ALAGOAS. Retificação do edital de seleção de estagiários: junho de 2025. Disponível\par
+em: https://www2.ifal.edu.br/o-ifal/extensao/editais/arquivos/2025/1RetificaoEditalSeleodeEstagiriosJUNHO2025\_Re\par
+itoria.pdf. Acesso em: 26 nov. 2026.\par
+POSTGRESQL GLOBAL DEVELOPMENT GROUP. Transaction Isolation. PostgreSQL 18 Documentation.\par
+Disponível em: https://www.postgresql.org/docs/18/transaction-iso.html. Acesso em: 26 nov. 2026.\par
+REPHOUSE. Repositório do projeto. Disponível em: https://github.com/Mirandaszx/projeto-Rephouse. Acesso em: 26\par
+nov. 2026.\par
+SANTOS, Luis Fernando Pereira. Fábrica de Software: slides de aula. Ciência da Computação, Uninassau, 2026.\par
+Aulas 01 (Introdução Fábrica de Software), 03 (Análise Estratégica), 04 (Análise de Viabilidade), 05 (Metodologia de\par
+Desenvolvimento), 06 (Infraestrutura e Plataforma Unificada), 08 (Plano de Gerenciamento do Tempo), 09 (Plano de\par
+Gerenciamento de Custos), 10 (Plano de Gerenciamento da Qualidade), 11 (Plano de Gerenciamento de Recursos\par
+Humanos), 12 (Plano de Gerenciamento das Comunicações), 13 (Plano de Gerenciamento de Riscos) e 14 (Plano de\par
+Gerenciamento de Aquisições). Material da disciplina.\par
+SANTOS, Luis Fernando Pereira. Guia da documentação final da AV2. Fábrica de Software, Uninassau, 2026.\par
+Material da disciplina.\par
+SANTOS, Luis Fernando Pereira. Requisitos para a Quarta Apresentação. Fábrica de Software, Uninassau, 2026.\par
+Material da disciplina.\par
+THE KUBERNETES AUTHORS. Kubernetes Documentation. Disponível em: https://kubernetes.io/docs/home/.\par
+Acesso em: 26 nov. 2026.\par
+VAGAS.COM. Programa de Estágio B3 2026. Disponível em:\par
+https://www.vagas.com.br/vagas/v2783038/programa-de-estagio-b3-2026. Acesso em: 26 nov. 2026.\par
+\end{document}
